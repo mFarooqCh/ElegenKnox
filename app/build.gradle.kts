@@ -32,14 +32,15 @@ android {
         applicationId = "com.elegen.elegencashbook"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Anon key is public by design (RLS enforces access); service_role key must NEVER appear here (spec §9).
         buildConfigField("String", "SUPABASE_URL", "\"${cfg("supabase.url", "SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${cfg("supabase.anonKey", "SUPABASE_ANON_KEY")}\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${cfg("supabase.googleWebClientId", "GOOGLE_WEB_CLIENT_ID")}\"")
     }
 
     buildFeatures {
@@ -95,6 +96,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    // P7 fix: ProcessLifecycleOwner drives Realtime start/stop off true app foreground/background
+    // instead of a single Activity's onStop (see RealtimeSync) — real bug found on-device.
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.swiperefreshlayout)
     // P2: offline-first persistence (spec §7) + DI + local prefs
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -107,8 +112,14 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     // P3: auth + encrypted session storage (spec §2, §9)
     implementation(libs.supabase.auth)
+    // P7: foreground live updates while sharing (spec §6.4/§7 P7)
+    implementation(libs.supabase.realtime)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.tink)
+    // Google Sign-In via Credential Manager
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.google.id)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

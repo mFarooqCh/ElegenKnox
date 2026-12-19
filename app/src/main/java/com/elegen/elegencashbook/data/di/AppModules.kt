@@ -10,11 +10,14 @@ import com.elegen.elegencashbook.core.security.TinkEncryptor
 import com.elegen.elegencashbook.data.identity.ActiveIdentity
 import com.elegen.elegencashbook.data.identity.IdentityManager
 import com.elegen.elegencashbook.data.remote.supabase.AuthRepositoryImpl
+import com.elegen.elegencashbook.data.remote.supabase.SharingRepositoryImpl
 import com.elegen.elegencashbook.data.repository.LocalDataMaintenanceImpl
 import com.elegen.elegencashbook.domain.repository.AuthRepository
 import com.elegen.elegencashbook.domain.repository.LocalDataMaintenance
 import com.elegen.elegencashbook.data.local.dao.BookDao
+import com.elegen.elegencashbook.data.local.dao.BookGrantDao
 import com.elegen.elegencashbook.data.local.dao.BusinessDao
+import com.elegen.elegencashbook.data.local.dao.BusinessMemberDao
 import com.elegen.elegencashbook.data.local.dao.HistoryDao
 import com.elegen.elegencashbook.data.local.dao.SyncQueueDao
 import com.elegen.elegencashbook.data.local.dao.TransactionDao
@@ -22,16 +25,22 @@ import com.elegen.elegencashbook.data.local.db.AppDatabase
 import com.elegen.elegencashbook.data.local.db.MIGRATION_1_2
 import com.elegen.elegencashbook.data.local.db.MIGRATION_2_3
 import com.elegen.elegencashbook.data.local.db.MIGRATION_3_4
+import com.elegen.elegencashbook.data.local.db.MIGRATION_4_5
+import com.elegen.elegencashbook.data.local.db.MIGRATION_5_6
+import com.elegen.elegencashbook.data.local.db.MIGRATION_6_7
 import com.elegen.elegencashbook.data.repository.BookRepositoryImpl
 import com.elegen.elegencashbook.data.repository.BusinessRepositoryImpl
 import com.elegen.elegencashbook.data.repository.HistoryRepositoryImpl
+import com.elegen.elegencashbook.data.repository.PermissionRepositoryImpl
 import com.elegen.elegencashbook.data.repository.SettingsRepositoryImpl
 import com.elegen.elegencashbook.data.repository.TransactionRepositoryImpl
 import com.elegen.elegencashbook.data.sync.WorkManagerSyncScheduler
 import com.elegen.elegencashbook.domain.repository.BookRepository
 import com.elegen.elegencashbook.domain.repository.BusinessRepository
 import com.elegen.elegencashbook.domain.repository.HistoryRepository
+import com.elegen.elegencashbook.domain.repository.PermissionRepository
 import com.elegen.elegencashbook.domain.repository.SettingsRepository
+import com.elegen.elegencashbook.domain.repository.SharingRepository
 import com.elegen.elegencashbook.domain.repository.SyncScheduler
 import com.elegen.elegencashbook.domain.repository.TransactionRepository
 import dagger.Binds
@@ -63,7 +72,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "elegen.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
             .build()
 
     @Provides fun provideBusinessDao(db: AppDatabase): BusinessDao = db.businessDao()
@@ -71,6 +80,8 @@ object DatabaseModule {
     @Provides fun provideTransactionDao(db: AppDatabase): TransactionDao = db.transactionDao()
     @Provides fun provideSyncQueueDao(db: AppDatabase): SyncQueueDao = db.syncQueueDao()
     @Provides fun provideHistoryDao(db: AppDatabase): HistoryDao = db.historyDao()
+    @Provides fun provideBusinessMemberDao(db: AppDatabase): BusinessMemberDao = db.businessMemberDao()
+    @Provides fun provideBookGrantDao(db: AppDatabase): BookGrantDao = db.bookGrantDao()
 }
 
 @Module
@@ -109,4 +120,10 @@ abstract class BindingsModule {
 
     @Binds @Singleton
     abstract fun bindHistoryRepository(impl: HistoryRepositoryImpl): HistoryRepository
+
+    @Binds @Singleton
+    abstract fun bindPermissionRepository(impl: PermissionRepositoryImpl): PermissionRepository
+
+    @Binds @Singleton
+    abstract fun bindSharingRepository(impl: SharingRepositoryImpl): SharingRepository
 }

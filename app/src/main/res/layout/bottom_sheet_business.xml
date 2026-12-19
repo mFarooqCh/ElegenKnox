@@ -37,13 +37,60 @@
 
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_gray" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/business_list"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/business_sheet_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/label_owned_businesses"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="YOUR BUSINESS"
+        android:textColor="@color/text_muted"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.05" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/business_list_owned"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:nestedScrollingEnabled="false" />
 
+    <TextView
+        android:id="@+id/label_shared_businesses"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="SHARED WITH YOU"
+        android:textColor="@color/text_muted"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.05"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/business_list_shared"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:nestedScrollingEnabled="false"
+        android:visibility="gone" />
+
+    <!-- Inside the scroll, not a sibling of the SwipeRefreshLayout: that layout expands to fill
+         and would otherwise push a sibling button off-screen (it doesn't support wrap_content). -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/add_business_button"
         style="@style/Widget.Material3.Button"
@@ -60,4 +107,8 @@
         app:iconSize="18dp"
         app:iconPadding="6dp"
         app:cornerRadius="16dp" />
+
+    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </LinearLayout>

@@ -69,3 +69,73 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_history_log_bookId_at` ON `history_log` (`bookId`, `at`)")
     }
 }
+
+/**
+ * v4 → v5 (P6): local mirrors of Postgres `business_members` / `book_grants`. Pull-only tables —
+ * see [BusinessMemberEntity] / [BookGrantEntity] — so no outbox backfill needed, unlike P4's
+ * MIGRATION_2_3 (nothing local ever originates a row here; the first pull after upgrade populates
+ * both from scratch).
+ */
+/**
+ * v5 → v6 (P8): backfill, same reasoning as [MIGRATION_2_3]. `history_log` rows written before
+ * this device ever ran history-sync-aware code (this session's builds, pre-audit_log-push) have no
+ * outbox row and would otherwise never leave the device — real bug found on-device: owner and a
+ * shared admin each only ever saw their OWN locally-made history entries (CREATED vs RENAMED),
+ * neither synced to the other, because `logHistory()` didn't queue an outbox row until this
+ * feature's client wiring landed. One-time INSERT OR IGNORE queues every existing local history
+ * row as a CREATE (idempotencyKey `id:1`, matching [OutboxWriter]'s scheme for history rows —
+ * version is always 1, history rows are never updated in place). Idempotent; no-op on a fresh
+ * install (empty history_log).
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            INSERT OR IGNORE INTO sync_queue
+              (idempotencyKey, entityType, entityId, operation, payloadVersion, retryCount, maxRetry, lastAttempt, status)
+            SELECT id || ':1', 'HISTORY', id, 'CREATE', 1, 0, 5, NULL, 'PENDING' FROM history_log
+            """
+        )
+    }
+}
+
+/**
+ * v6 → v7: recover dead-lettered history. Every client history push used PostgREST `.upsert()`,
+ * which compiles to `INSERT ... ON CONFLICT DO UPDATE` — but `audit_log` grants `authenticated`
+ * INSERT only (history is append-only, never updated), so Postgres refused every push with a 42501
+ * permission error. After 5 retries each history outbox row dead-lettered, so no book/entry history
+ * ever reached the server and no shared user ever saw any. The push now uses ON CONFLICT DO NOTHING
+ * ([RemotePush]); this one-time flip requeues the already-dead-lettered HISTORY rows so the backlog
+ * drains on the next sync instead of staying stuck forever (no manual-retry UI exists yet, P8).
+ * Scoped to HISTORY: other entity types dead-letter only on genuine failures, not this bug.
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "UPDATE sync_queue SET status = 'PENDING', retryCount = 0, lastAttempt = NULL " +
+                "WHERE entityType = 'HISTORY' AND status = 'DEAD_LETTER'"
+        )
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `business_members` (" +
+                "`id` TEXT NOT NULL PRIMARY KEY, `businessId` TEXT NOT NULL, `userUid` TEXT NOT NULL, " +
+                "`role` TEXT NOT NULL, `status` TEXT NOT NULL, `bookScoped` INTEGER NOT NULL, " +
+                "`invitedByUid` TEXT, `joinedAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_business_members_businessId` ON `business_members` (`businessId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_business_members_userUid` ON `business_members` (`userUid`)")
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `book_grants` (" +
+                "`id` TEXT NOT NULL PRIMARY KEY, `bookId` TEXT NOT NULL, `userUid` TEXT NOT NULL, " +
+                "`access` TEXT NOT NULL, `permsOverride` TEXT, `grantedByUid` TEXT, " +
+                "`createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_book_grants_bookId` ON `book_grants` (`bookId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_book_grants_userUid` ON `book_grants` (`userUid`)")
+    }
+}
