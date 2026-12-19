@@ -4,18 +4,21 @@
     <!-- Stays white in both themes: on-brand text/icons over the brand-filled buttons. -->
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Brand. brand = the indigo accent used across screens; brand_blue = the older primary blue.
-         Both collapse to the same lighter indigo in dark mode (see values-night). -->
-    <color name="brand">#FF4F46E5</color>
-    <color name="brand_blue">#FF2563EB</color>
+    <!-- Brand, from the Entry E logo: emerald primary (fills under white text and text/icons on
+         surfaces, so it must clear 4.5:1 both ways) + gold accent. brand_blue is the legacy name
+         for the primary-button fill; kept equal to brand. Kept distinct from success_green, which
+         stays the cash-in colour. -->
+    <color name="brand">#FF047857</color>
+    <color name="brand_blue">#FF047857</color>
+    <color name="accent_gold">#FFF59E0B</color>     <!-- selected-tab bar; decorative only, never text -->
 
     <!-- Launcher icon / splash: emerald field behind the gold "Entry E" mark. Same in both themes. -->
     <color name="launcher_bg">#FF065F46</color>
 
     <!-- Surfaces -->
     <color name="surface">#FFFFFFFF</color>        <!-- cards, sheets, headers -->
-    <color name="surface_page">#FFF8FAFC</color>   <!-- screen background -->
-    <color name="icon_chip_bg">#FFE0E7FF</color>   <!-- rounded icon container behind list icons -->
+    <color name="surface_page">#FFF6F8F7</color>   <!-- screen background -->
+    <color name="icon_chip_bg">#FFD1FAE5</color>   <!-- rounded icon container behind list icons -->
 
     <!-- Text / icons -->
     <color name="text_dark">#FF111827</color>      <!-- headings, primary text, dark icons -->
@@ -40,6 +43,6 @@
     <color name="amber_icon">#FFD97706</color>
 
     <!-- Date header row -->
-    <color name="date_header_bg">#FFF0F2F5</color>
+    <color name="date_header_bg">#FFEEF2F0</color>
     <color name="date_header_text">#FF374151</color>
 </resources>
