@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElegenCashBook — logo concepts</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#F8FAFC;color:#111827;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  header,main{max-width:1180px;margin:0 auto;padding:0 28px}
+  header{padding-top:40px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.3px}
+  .lede{color:#6B7280;margin:0 0 8px;max-width:760px}
+  .concept{background:#fff;border:1px solid #E5E7EB;border-radius:18px;margin:24px 0;padding:24px;display:grid;grid-template-columns:220px 1fr;gap:28px}
+  .hero img{width:200px;height:200px;border-radius:44px;display:block;box-shadow:0 14px 36px -16px rgba(28,34,90,.45)}
+  .hero .cap{font:500 12px ui-monospace,Menlo,monospace;color:#9CA3AF;margin-top:8px}
+  .rank{display:inline-block;font:700 11px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:6px;background:#4F46E5;color:#fff;margin-right:8px;vertical-align:2px}
+  .rank.alt{background:#047857}
+  h2{font-size:19px;margin:0 0 4px}
+  .idea{color:#374151;margin:0 0 16px}
+  .boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .board{border-radius:14px;padding:14px 16px}
+  .board.light{background:#F0F2F5}
+  .board.dark{background:#0F1117;color:#E5E7EB}
+  .board h3{margin:0 0 10px;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+  .row{display:flex;align-items:flex-end;gap:14px;margin-bottom:10px}
+  .row .lbl{width:64px;font:500 11px ui-monospace,Menlo,monospace;opacity:.6;align-self:center}
+  .icon{overflow:hidden;position:relative;flex:none}
+  /* Adaptive icon: 108-unit layer, only the centre 72 units show through the launcher mask. */
+  .icon img{position:absolute;width:150%;height:150%;left:-25%;top:-25%}
+  .m-circle{border-radius:50%}
+  .m-squircle{clip-path:url(#squircle)}
+  .m-rounded{border-radius:22%}
+  .s48{width:48px;height:48px}.s96{width:96px;height:96px}.s192{width:192px;height:192px}
+  .big{margin-top:12px;display:flex;gap:14px}
+  .rec{background:#fff;border:1px solid #E5E7EB;border-radius:18px;padding:24px;margin:24px 0 60px}
+  .rec ol{margin:8px 0 0;padding-left:20px}
+  .rec li{margin-bottom:8px}
+  @media (max-width:900px){.concept{grid-template-columns:1fr}.boards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <clipPath id="squircle" clipPathUnits="objectBoundingBox">
+    <path d="M.5 0C.89 0 1 .11 1 .5S.89 1 .5 1 0 .89 0 .5.11 0 .5 0z"/>
+  </clipPath>
+</svg>
+
+<header>
+  <h1>ElegenCashBook — launcher logo concepts</h1>
+  <p class="lede">Five directions, plus two emerald + gold takes on Entry E at the top. on the Android adaptive-icon grid (108 × 108, centre 72 visible, marks kept inside the 66 safe circle). Four use the app's current indigo <code>#4F46E5</code>, the <code>icon_chip_bg</code> tint <code>#E0E7FF</code> and the in/out green and red. One tries a different palette. Each one is shown under circle, squircle and rounded-square masks at 48, 96 and 192 px, on light and dark wallpapers. Design exploration only: nothing in <code>app/</code> has changed.</p>
+</header>
+
+<main>
+  <section class="rec" style="margin-bottom:0">
+    <h2>Chosen: Entry E, emerald + gold (toned rows), in motion</h2>
+    <p class="lede">Left: the API 31+ splash, which plays once (0.9 s; <button onclick="for(const o of document.querySelectorAll('.replay'))o.data=o.data">replay</button>). Right: the looping in-app loader on its tile (1.6 s cycle). These are browser previews; the real motion is in the Android animated-vector drawables.</p>
+    <div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
+      <div style="width:220px;height:220px;border-radius:50%;overflow:hidden;position:relative;background:#065F46"><object class="replay" data="entry-e-splash-animated.svg" type="image/svg+xml" style="position:absolute;width:150%;height:150%;left:-25%;top:-25%"></object></div>
+      <div style="width:96px;height:96px;border-radius:24px;overflow:hidden;position:relative"><object data="entry-e-loader-animated.svg" type="image/svg+xml" style="position:absolute;width:150%;height:150%;left:-25%;top:-25%"></object></div>
+      <div style="width:64px;height:64px;border-radius:16px;overflow:hidden;position:relative"><object data="entry-e-loader-animated.svg" type="image/svg+xml" style="position:absolute;width:150%;height:150%;left:-25%;top:-25%"></object></div>
+    </div>
+  </section>
+</main>
+
+<main id="concepts"></main>
+
+<main>
+  <section class="rec">
+    <h2>Recommendation</h2>
+    <ol>
+      <li><b>Entry E (take forward).</b> It's the only mark that is a name and a function at the same time: an "E" for Elegen, drawn as a ledger with a margin line and three entry rows. Green on top is money in, red at the bottom is money out, and the white middle row is the balance. It's made of four solid rounded bars, so it stays readable at 48 px. It survives every mask because it is compact and centred, and it converts to a one-colour Android 13 themed (monochrome) icon with no redrawing. It's also the most ownable: lots of finance apps use books, arrows and coins, but not this.</li>
+      <li><b>Ledger Book (safe runner-up).</b> It matches the app's own <code>ic_book_decor</code> and its "books" model one-to-one, so users get it straight away. It's generic, though, and the ledger lines turn to noise below about 64 px.</li>
+      <li><b>In &amp; Out.</b> This states the core action (cash in / cash out) most directly. But a white chip on indigo inside a launcher mask stacks two containers, and the arrows look like a transfer or sync app.</li>
+      <li><b>Backed-up Book.</b> It tells the offline-first and cloud-backup story, but the badge is the first thing lost at 48 px, and it leans on the right edge of the safe zone under the circle mask.</li>
+      <li><b>Coin Growth (emerald + gold).</b> It reads strongly as "money" and stands out on a home screen, but it suggests investing or analytics more than a simple cashbook. It would also mean moving the whole UI off indigo. Keep it only if a rebrand is on the table.</li>
+    </ol>
+    <p class="lede" style="margin-top:12px">Next steps if Entry E is chosen: export the foreground (the bars only) and the background (the gradient) as separate vector drawables for <code>mipmap-anydpi-v26</code>, add a <code>&lt;monochrome&gt;</code> layer (the same bars, one colour), and produce a 512 px Play Store PNG.</p>
+  </section>
+</main>
+
+<script>
+const concepts = [
+  {file:'6-entry-e-emerald-gold.svg', name:'Entry E — emerald + gold (toned rows)', rank:'NEW', alt:true,
+   idea:'Entry E on emerald with gold. The rows keep their meaning through tone instead of red and green: bright gold on top for cash in, cream in the middle for the balance, deep amber at the bottom for cash out.'},
+  {file:'6b-entry-e-emerald-gold-solid.svg', name:'Entry E — emerald + gold (solid gold)', rank:'NEW', alt:true,
+   idea:'Same mark, with every bar in one gold gradient. Calmer and more premium, and it reads as a single "E" first, a ledger second.'},
+  {file:'1-entry-e.svg', name:'Entry E', rank:'#1',
+   idea:'A monogram "E" drawn as a ledger: the spine is the margin line and the three bars are entry rows. Green on top is cash in, red at the bottom is cash out, and the white middle row is the running balance. Brand initial and bookkeeping in one mark.'},
+  {file:'2-ledger-book.svg', name:'Ledger Book', rank:'#2',
+   idea:'A closed ledger with a tinted spine and a green bookmark ribbon, taken straight from the in-app ic_book_decor icon and the app\'s books model. The ruled lines say "entries"; the green ribbon says "your place, your balance".'},
+  {file:'3-in-out.svg', name:'In & Out', rank:'#3',
+   idea:'The app\'s two primary actions, Cash In (green up arrow) and Cash Out (red down arrow), side by side in the same rounded white chip the UI uses for list icons.'},
+  {file:'4-backed-up-book.svg', name:'Backed-up Book', rank:'#4',
+   idea:'A ledger with a green check badge: offline-first, saved locally and safely backed up to the cloud. It leads with the "no transaction lost" promise.'},
+  {file:'5-coin-growth-emerald.svg', name:'Coin Growth — alt palette', rank:'#5', alt:true,
+   idea:'Three gold coin stacks rising, a growing balance. Alternative palette: emerald background with gold coins, the classic "money" pair, chosen to stand apart from indigo-heavy fintech icons.'},
+];
+const masks = [['circle','m-circle'],['squircle','m-squircle'],['rounded','m-rounded']];
+const icon = (f, m, s) => `<div class="icon ${m} s${s}"><img src="${f}" alt=""></div>`;
+const board = (c, theme) => `<div class="board ${theme}"><h3>${theme} wallpaper</h3>` +
+  masks.map(([l,m]) => `<div class="row"><span class="lbl">${l}</span>${icon(c.file,m,48)}${icon(c.file,m,96)}</div>`).join('') +
+  `<div class="big">${icon(c.file,'m-circle',192)}</div></div>`;
+document.getElementById('concepts').innerHTML = concepts.map(c => `
+  <section class="concept">
+    <div class="hero"><img src="${c.file}" alt="${c.name} logo, full 108 canvas"><div class="cap">${c.file} · full canvas</div></div>
+    <div>
+      <h2><span class="rank${c.alt?' alt':''}">${c.rank}</span>${c.name}</h2>
+      <p class="idea">${c.idea}</p>
+      <div class="boards">${board(c,'light')}${board(c,'dark')}</div>
+    </div>
+  </section>`).join('');
+</script>
+</body>
+</html>

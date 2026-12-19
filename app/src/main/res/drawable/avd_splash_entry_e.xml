@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash (API 31+): spine grows from its centre, then the rows write in left-to-right, top to bottom.
+     Geometry mirrors ic_launcher_foreground; total 900 ms, under the 1000 ms splash cap. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group
+                android:name="spine"
+                android:pivotX="39.25"
+                android:pivotY="54"
+                android:scaleY="0">
+                <path
+                    android:pathData="M39.25,37V71"
+                    android:strokeWidth="8"
+                    android:strokeLineCap="round"
+                    android:strokeColor="#FFFBBF24" />
+            </group>
+            <path
+                android:name="rowIn"
+                android:pathData="M49.75,37H68.75"
+                android:strokeWidth="8"
+                android:strokeLineCap="round"
+                android:strokeColor="#FFFCD34D"
+                android:strokeAlpha="0"
+                android:trimPathEnd="0" />
+            <path
+                android:name="rowBalance"
+                android:pathData="M49.75,54H60.75"
+                android:strokeWidth="8"
+                android:strokeLineCap="round"
+                android:strokeColor="#FFFEF3C7"
+                android:strokeAlpha="0"
+                android:trimPathEnd="0" />
+            <path
+                android:name="rowOut"
+                android:pathData="M49.75,71H68.75"
+                android:strokeWidth="8"
+                android:strokeLineCap="round"
+                android:strokeColor="#FFF59E0B"
+                android:strokeAlpha="0"
+                android:trimPathEnd="0" />
+        </vector>
+    </aapt:attr>
+
+    <target android:name="spine">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="scaleY"
+                android:valueFrom="0"
+                android:valueTo="1" />
+        </aapt:attr>
+    </target>
+    <target android:name="rowIn">
+        <aapt:attr name="android:animation">
+            <set>
+                <!-- Alpha gate hides the round-cap dot a zero-length trimmed stroke would otherwise show. -->
+                <objectAnimator android:duration="1" android:startOffset="250"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" />
+                <objectAnimator android:duration="300" android:startOffset="250"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="rowBalance">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="1" android:startOffset="400"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" />
+                <objectAnimator android:duration="250" android:startOffset="400"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="rowOut">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="1" android:startOffset="550"
+                    android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" />
+                <objectAnimator android:duration="350" android:startOffset="550"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

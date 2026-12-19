@@ -9,6 +9,9 @@
     <color name="brand">#FF4F46E5</color>
     <color name="brand_blue">#FF2563EB</color>
 
+    <!-- Launcher icon / splash: emerald field behind the gold "Entry E" mark. Same in both themes. -->
+    <color name="launcher_bg">#FF065F46</color>
+
     <!-- Surfaces -->
     <color name="surface">#FFFFFFFF</color>        <!-- cards, sheets, headers -->
     <color name="surface_page">#FFF8FAFC</color>   <!-- screen background -->

@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.elegen.elegencashbook.core.ui.EntryLoaderView
 import com.elegen.elegencashbook.feature.auth.AuthMode
 import com.elegen.elegencashbook.feature.auth.LoginUiEvent
 import com.elegen.elegencashbook.feature.auth.LoginUiState
@@ -28,6 +29,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
+        val logo = findViewById<EntryLoaderView>(R.id.login_logo)
         val title = findViewById<TextView>(R.id.login_title)
         val subtitle = findViewById<TextView>(R.id.login_subtitle)
         val layoutName = findViewById<TextInputLayout>(R.id.layout_display_name)
@@ -70,6 +72,7 @@ class LoginActivity : AppCompatActivity() {
                 else -> "Sign in"
             }
             btnPrimary.isEnabled = !state.loading && state.serverConfigured
+            logo.loading = state.loading
             btnSwitch.text = if (registering) "Have an account? Sign in" else "New here? Create an account"
             btnSwitch.isEnabled = state.serverConfigured
 

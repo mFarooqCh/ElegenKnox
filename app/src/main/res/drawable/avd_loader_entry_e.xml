@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looping Entry E loader: spine grows, rows write in (in, balance, out), hold, fade, repeat.
+     Idle/static frame is ic_entry_e_tile. Used by EntryLoaderView. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="64dp" android:height="64dp" android:viewportWidth="72" android:viewportHeight="72">
+            <path android:pathData="M18,0h36a18,18 0,0 1,18 18v36a18,18 0,0 1,-18 18h-36a18,18 0,0 1,-18 -18v-36a18,18 0,0 1,18 -18z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="72" android:endY="72"
+                        android:startColor="#FF059669" android:endColor="#FF065F46" />
+                </aapt:attr>
+            </path>
+            <group android:name="spine" android:pivotX="21.25" android:pivotY="36" android:scaleY="0">
+                <path android:pathData="M21.25,19V53" android:strokeWidth="8" android:strokeLineCap="round" android:strokeColor="#FFFBBF24" />
+            </group>
+            <path android:name="rowIn" android:pathData="M31.75,19H50.75" android:strokeWidth="8"
+                android:strokeLineCap="round" android:strokeColor="#FFFCD34D" android:strokeAlpha="0" android:trimPathEnd="0" />
+            <path android:name="rowBalance" android:pathData="M31.75,36H42.75" android:strokeWidth="8"
+                android:strokeLineCap="round" android:strokeColor="#FFFEF3C7" android:strokeAlpha="0" android:trimPathEnd="0" />
+            <path android:name="rowOut" android:pathData="M31.75,53H50.75" android:strokeWidth="8"
+                android:strokeLineCap="round" android:strokeColor="#FFF59E0B" android:strokeAlpha="0" android:trimPathEnd="0" />
+        </vector>
+    </aapt:attr>
+    <target android:name="spine">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="1600" android:repeatCount="infinite"
+                android:interpolator="@android:interpolator/fast_out_slow_in">
+                    <propertyValuesHolder android:propertyName="scaleY">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.15" android:value="1" />
+                        <keyframe android:fraction="0.8" android:value="1" />
+                        <keyframe android:fraction="0.95" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="rowIn">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="1600" android:repeatCount="infinite"
+                android:interpolator="@android:interpolator/fast_out_slow_in">
+                    <propertyValuesHolder android:propertyName="trimPathEnd">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.12" android:value="0" />
+                        <keyframe android:fraction="0.32" android:value="1" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                    <propertyValuesHolder android:propertyName="strokeAlpha">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.12" android:value="0" />
+                        <keyframe android:fraction="0.13" android:value="1" />
+                        <keyframe android:fraction="0.8" android:value="1" />
+                        <keyframe android:fraction="0.95" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="rowBalance">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="1600" android:repeatCount="infinite"
+                android:interpolator="@android:interpolator/fast_out_slow_in">
+                    <propertyValuesHolder android:propertyName="trimPathEnd">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.24" android:value="0" />
+                        <keyframe android:fraction="0.4" android:value="1" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                    <propertyValuesHolder android:propertyName="strokeAlpha">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.24" android:value="0" />
+                        <keyframe android:fraction="0.25" android:value="1" />
+                        <keyframe android:fraction="0.8" android:value="1" />
+                        <keyframe android:fraction="0.95" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="rowOut">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="1600" android:repeatCount="infinite"
+                android:interpolator="@android:interpolator/fast_out_slow_in">
+                    <propertyValuesHolder android:propertyName="trimPathEnd">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.36" android:value="0" />
+                        <keyframe android:fraction="0.58" android:value="1" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                    <propertyValuesHolder android:propertyName="strokeAlpha">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.36" android:value="0" />
+                        <keyframe android:fraction="0.37" android:value="1" />
+                        <keyframe android:fraction="0.8" android:value="1" />
+                        <keyframe android:fraction="0.95" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+</animated-vector>

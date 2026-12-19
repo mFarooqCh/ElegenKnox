@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Entry E on the emerald + gold palette: the three row tones still separate in / balance / out without red-green on green. -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#065F46"/></linearGradient></defs>
+  <rect width="108" height="108" fill="url(#g)"/>
+  <rect x="35.25" y="33" width="8" height="42" rx="4" fill="#FBBF24"/>
+  <rect x="45.75" y="33" width="27" height="8" rx="4" fill="#FCD34D"/>
+  <rect x="45.75" y="50" width="19" height="8" rx="4" fill="#FEF3C7"/>
+  <rect x="45.75" y="67" width="27" height="8" rx="4" fill="#F59E0B"/>
+</svg>

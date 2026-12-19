@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On the leaf theme, not Base: values-night redefines Base and would shadow these in dark mode. -->
+    <style name="Theme.ElegenCashBook" parent="Base.Theme.ElegenCashBook">
+        <item name="android:windowSplashScreenBackground">@color/launcher_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_entry_e</item>
+        <item name="android:windowSplashScreenAnimationDuration">900</item>
+    </style>
+</resources>
