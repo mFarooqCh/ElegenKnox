@@ -87,3 +87,16 @@ P0–P4 done. **P5 (pull sync + conflicts) code done, on-device proof gate not y
 - P5 not "done" until proof gate passes on real devices: device A add → appears on B, concurrent edit → same LWW winner both sides, delete propagates, uninstall/reinstall/login → full restore — plus P0–P4 regression still green.
 
 When build needed just tell me, don't ever try to install it yourself unless i asked it explicitly.
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `mFarooqCh/ElegenKnox`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root (created lazily). See `docs/agents/domain.md`.
