@@ -109,7 +109,7 @@
     <!-- ═══════════════════════════════════════════
          SCROLLABLE BODY
     ═══════════════════════════════════════════ -->
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
@@ -378,7 +378,7 @@
                 android:layout_height="80dp" />
 
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- ═══════════════════════════════════════════
          BOTTOM NAVIGATION  — sits above nav bar
