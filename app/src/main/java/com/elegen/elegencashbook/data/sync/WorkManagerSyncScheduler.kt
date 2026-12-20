@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.elegen.elegencashbook.domain.model.BackupRunState
 import com.elegen.elegencashbook.domain.repository.SyncScheduler
 import com.elegen.elegencashbook.worker.CleanupWorker
 import com.elegen.elegencashbook.worker.SyncPullWorker
@@ -71,6 +72,26 @@ class WorkManagerSyncScheduler @Inject constructor(
         WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(PULL_WORK_NAME)
             .map { infos -> isPullActive(infos.map { it.state }) }
 
+    override fun requestBackup() {
+        val push = OneTimeWorkRequestBuilder<SyncPushWorker>()
+            .setConstraints(networkConstraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        val pull = OneTimeWorkRequestBuilder<SyncPullWorker>()
+            .setConstraints(networkConstraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context)
+            // REPLACE for the same reason as requestPull(): a tap must not queue behind a run sitting in backoff.
+            .beginUniqueWork(BACKUP_WORK_NAME, ExistingWorkPolicy.REPLACE, push)
+            .then(pull)
+            .enqueue()
+    }
+
+    override fun observeBackupState(): Flow<BackupRunState> =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(BACKUP_WORK_NAME)
+            .map { infos -> backupState(infos.map { it.state to it.runAttemptCount }) }
+
     override fun scheduleCleanup() {
         val request = PeriodicWorkRequestBuilder<CleanupWorker>(1, TimeUnit.DAYS)
             .setConstraints(
@@ -85,8 +106,21 @@ class WorkManagerSyncScheduler @Inject constructor(
         fun isPullActive(states: List<WorkInfo.State>): Boolean =
             WorkInfo.State.RUNNING in states
 
+        /** Workers report failure as Result.retry(), so a failed attempt shows up as ENQUEUED with
+         * attempts > 0, not FAILED; it keeps retrying in the background either way. */
+        fun backupState(steps: List<Pair<WorkInfo.State, Int>>): BackupRunState = when {
+            steps.isEmpty() -> BackupRunState.IDLE
+            steps.any { (state, attempts) ->
+                state == WorkInfo.State.FAILED || state == WorkInfo.State.CANCELLED ||
+                    (state == WorkInfo.State.ENQUEUED && attempts > 0)
+            } -> BackupRunState.FAILED
+            steps.all { it.first == WorkInfo.State.SUCCEEDED } -> BackupRunState.SUCCEEDED
+            else -> BackupRunState.RUNNING
+        }
+
         private const val PUSH_WORK_NAME = "sync_push"
         const val PULL_WORK_NAME = "sync_pull"
+        const val BACKUP_WORK_NAME = "sync_backup"
         private const val PERIODIC_PULL_WORK_NAME = "sync_pull_periodic"
         private const val CLEANUP_WORK_NAME = "cleanup"
     }

@@ -225,6 +225,9 @@ interface SyncQueueDao {
 
     @Query("SELECT COUNT(*) FROM sync_queue WHERE status = :status")
     suspend fun countByStatus(status: String): Int
+
+    @Query("SELECT COUNT(*) FROM sync_queue WHERE status = :status")
+    fun observeCountByStatus(status: String): Flow<Int>
 }
 
 @Dao

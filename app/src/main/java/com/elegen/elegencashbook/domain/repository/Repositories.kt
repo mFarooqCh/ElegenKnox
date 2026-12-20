@@ -15,6 +15,7 @@ import com.elegen.elegencashbook.domain.model.HistoryEntityType
 import com.elegen.elegencashbook.domain.model.HistoryEntry
 import com.elegen.elegencashbook.domain.model.SessionState
 import com.elegen.elegencashbook.domain.model.Transaction
+import com.elegen.elegencashbook.domain.model.BackupRunState
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -219,4 +220,16 @@ interface SyncScheduler {
 
     /** True while a requested pull is enqueued/running — drives pull-to-refresh spinners. */
     fun observePullActive(): Flow<Boolean>
+
+    /** Manual backup: push then pull as one chain; a new request replaces one still pending. */
+    fun requestBackup()
+
+    fun observeBackupState(): Flow<BackupRunState>
+}
+
+/** Local view of what still has to reach the cloud, for the Backup screen. */
+interface BackupRepository {
+    val pendingChangeCount: Flow<Int>
+    val lastSyncSucceededAt: Flow<Long?>
+    fun isOnline(): Boolean
 }

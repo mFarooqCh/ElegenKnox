@@ -250,10 +250,10 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 - [x] Submit → `ACTION_VIEW https://wa.me/923171120889?text=<url-encoded>`. The number is a single constant. With no WhatsApp installed, the link opens in the browser.
 
 ### 9.3 Backup screen — `feature/backup-now`
-- [ ] Data Backup row → `BackupActivity`: last successful sync time, count of un-uploaded changes (`sync_queue` PENDING, existing DAO count), **Back up now** button.
-- [ ] `SyncScheduler.requestBackup()`: unique chained work push → pull. The VM observes it for the spinner and done/failed states. Offline → immediate "No internet". Guest → "Sign in to back up" + login link.
-- [ ] `AppPreferences.lastSyncSucceededAt` written on pull success.
-- [ ] Covers the "pending count + manual retry" half of the P8 Sync-screen item. The dead-letter list stays in P8.
+- [x] Data Backup row → `BackupActivity`: last successful sync time, count of un-uploaded changes (`sync_queue` PENDING, existing DAO count), **Back up now** button.
+- [x] `SyncScheduler.requestBackup()`: unique chained work push → pull. The VM observes it for the spinner and done/failed states. Offline → immediate "No internet". Guest → "Sign in to back up" + login link.
+- [x] `AppPreferences.lastSyncSucceededAt` written on pull success.
+- [x] Covers the "pending count + manual retry" half of the P8 Sync-screen item. The dead-letter list stays in P8.
 
 ### 9.4 Notifications fix + Daily Reminder — `feature/daily-reminder`
 - [ ] Manifest: add `POST_NOTIFICATIONS` (bug: the current button silently fails on Android 13+), `RECEIVE_BOOT_COMPLETED`.

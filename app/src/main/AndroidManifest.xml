@@ -4,6 +4,7 @@
 
     <!-- Sync only; app is offline-first (constitution §1) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:name=".ElegenApp"
@@ -69,6 +70,9 @@
             android:exported="false" />
         <activity
             android:name=".HelpActivity"
+            android:exported="false" />
+        <activity
+            android:name=".BackupActivity"
             android:exported="false" />
     </application>
 

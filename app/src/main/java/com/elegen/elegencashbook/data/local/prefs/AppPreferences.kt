@@ -90,4 +90,13 @@ class AppPreferences @Inject constructor(
             id
         }
     }
+
+    // ── 9.3 Backup ──
+    private val keyLastSyncSucceededAt = longPreferencesKey("last_sync_succeeded_at")
+
+    val lastSyncSucceededAt: Flow<Long?> = context.dataStore.data.map { it[keyLastSyncSucceededAt] }
+
+    suspend fun setLastSyncSucceededAt(epochMillis: Long) {
+        context.dataStore.edit { it[keyLastSyncSucceededAt] = epochMillis }
+    }
 }
