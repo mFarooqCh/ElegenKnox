@@ -226,6 +226,77 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 
 ---
 
+## Phase 9 — Everyday features (grilled 2026-12-20)
+
+**Goal:** seven user-requested features, one branch/PR each, shipped in the order below. Decisions came from a grilling session (Q1–Q21, all recommendations accepted); vocabulary is in `GLOSSARY.md`, and the one hard-to-reverse choice is in `docs/adr/0001-group-notifications-from-background-pull.md`.
+
+**Constitution compliance (all of 9.x)**
+- Offline first: search, reminder, calculator and app lock are fully local. Only Backup and group notifications touch the network, and both go through the existing sync engine.
+- Money: calculator evaluates to `Money` (Long paisa) through `BigDecimal` with HALF_UP rounding to 2 dp. No `Double`/`Float`, grep-verified at each gate.
+- No sensitive logging: the WhatsApp message carries app version / Android version / device model only. No uid, email, balance or token, and no new logs of any of them.
+- MVVM + repository: every new screen gets a `UiState`/`UiEvent` ViewModel. New Android-bound classes (alarms, notifications, biometrics) live in `data/` or `core/`, never `domain/`.
+- New settings are per-device in `AppPreferences` (DataStore), not synced.
+- No server migration in Phase 9.
+
+### 9.1 Book search (home screen) — `feature/search-books`
+- [x] `MainUiEvent.SearchChanged(query)` / `SearchClosed`. `MainViewModel` filters the active business's books in memory: case-insensitive substring on name.
+- [x] Search icon expands a search field in the "Your Books" header. ✕/back clears and collapses. Empty result shows "No books match '<q>'".
+- [x] Unit tests: case-insensitivity, substring, empty query = all books. (Business-switch reset is ViewModel wiring, covered by the 9.1 device check — no ViewModel test harness yet.)
+- Filter button stays out of scope (follow-up).
+
+### 9.2 Help → WhatsApp — `feature/help-whatsapp`
+- [ ] Help screen form: Category (Book / Business / Login / Sharing / Calculator feedback / Other, required) + Description (required, multiline).
+- [ ] Pure `SupportMessage.build(category, description, appVersion, androidVersion, deviceModel)` → text. Unit-tested.
+- [ ] Submit → `ACTION_VIEW https://wa.me/923171120889?text=<url-encoded>`. The number is a single constant. With no WhatsApp installed, the link opens in the browser.
+
+### 9.3 Backup screen — `feature/backup-now`
+- [ ] Data Backup row → `BackupActivity`: last successful sync time, count of un-uploaded changes (`sync_queue` PENDING, existing DAO count), **Back up now** button.
+- [ ] `SyncScheduler.requestBackup()`: unique chained work push → pull. The VM observes it for the spinner and done/failed states. Offline → immediate "No internet". Guest → "Sign in to back up" + login link.
+- [ ] `AppPreferences.lastSyncSucceededAt` written on pull success.
+- [ ] Covers the "pending count + manual retry" half of the P8 Sync-screen item. The dead-letter list stays in P8.
+
+### 9.4 Notifications fix + Daily Reminder — `feature/daily-reminder`
+- [ ] Manifest: add `POST_NOTIFICATIONS` (bug: the current button silently fails on Android 13+), `RECEIVE_BOOT_COMPLETED`.
+- [ ] Two notification channels: "Daily reminder", "Group activity".
+- [ ] Settings row "Daily reminder" (switch + time, default on at 22:00 once permission is granted).
+- [ ] `AlarmManager.setWindow` (inexact, no exact-alarm permission) → receiver checks "does the current user have an Entry dated today, any book or business?" → posts the notification only if not. Re-arms the next day, after boot and after a time change. Works for guests.
+- [ ] Tap → home screen.
+- [ ] Unit test the "already has an entry today" query (Robolectric, Room) including other-user entries not counting and deleted entries not counting.
+
+### 9.5 Amount Field Calculator (3 styles) — `feature/amount-calculator`
+- [ ] `core/money/AmountExpression`: pure parser/evaluator (`+ − × ÷`, precedence, decimals) → `Money` or error. Rejects ≤ 0, divide-by-zero, malformed input. JUnit5 tests incl. paisa-exact rounding cases.
+- [ ] Settings: master switch (existing) + "Calculator style: Inline / Keypad / Tally" picker (default Inline), shown when on.
+- [ ] **Inline:** operator chips above the keyboard, live result under the field, evaluated on save.
+- [ ] **Keypad:** custom keypad bottom panel replaces the system keyboard for the amount field.
+- [ ] **Tally:** "+ add item" list (amount + optional label). Total → amount. If the remark is empty, it is prefilled with labels ("Tea 200, Bread 150"), still editable.
+- [ ] Only the final amount is saved. Works on both add and edit (the existing amount is the starting value).
+
+### 9.6 App Lock — `feature/app-lock`
+- [ ] `androidx.biometric` dependency. `BiometricPrompt` with `BIOMETRIC_STRONG | DEVICE_CREDENTIAL` (phone's own lock, no app PIN stored).
+- [ ] Locks on cold start and after > 60 s in the background (`ProcessLifecycleOwner`). A lock screen is shown over any activity (one place, via activity lifecycle callbacks).
+- [ ] Switch disabled with "Set a screen lock first" when the device has none.
+- [ ] Recents preview blank while enabled (`setRecentsScreenshotEnabled(false)`, API 33+). Screenshots stay allowed.
+- [ ] Per device: survives logout and guest mode.
+
+### 9.7 Group Activity Notifications — `feature/group-notifications`
+- [ ] `RemotePull` reports Entries that were **inserted** locally by this pull, with `createdByUid ≠ current user`, not deleted.
+- [ ] No notifications on the first transaction pull after login/install (cursor was 0), and none while the app is in the foreground.
+- [ ] Grouped per Book: "Yyy: 3 new entries by Ali" (member display name when known). Tap → that book.
+- [ ] Settings switch (existing), on by default once notification permission is granted.
+- [ ] Robolectric test: foreign insert notifies, own insert / update / delete / first pull don't.
+
+**Proof Gate P9** (real device; each sub-phase gates its own PR)
+- [ ] 9.1 Typing "pro" shows only "Project Book"; clearing restores the list.
+- [ ] 9.2 Submit opens WhatsApp chat with the number and the filled message; no uid/email in the text.
+- [ ] 9.3 Airplane mode → add entry → Back up now says No internet → reconnect → Back up now → pending 0, entry on second device.
+- [ ] 9.4 Android 13+ permission prompt appears. Reminder set 2 min ahead fires; with an entry dated today it doesn't fire; survives reboot.
+- [ ] 9.5 `100+50*2` = Rs 200, `100/3` = Rs 33.33 in all three styles; saved balance paisa-exact.
+- [ ] 9.6 Enable → background 2 min → reopen asks for fingerprint/PIN; cancel keeps the app locked.
+- [ ] 9.7 Device B adds entry to shared book with A backgrounded → A notified within the next background pull; A's own entries never notify; fresh login on A doesn't flood.
+- [ ] Full regression R1–R8 + R9.
+
+---
+
 ## Regression matrix (run at every gate)
 
 | # | Flow | Introduced |
@@ -238,6 +309,7 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 | R6 | Two devices converge; reinstall restores | P5 |
 | R7 | RBAC: viewer read-only, scoped admin, hidden books | P7 |
 | R8 | Contact change + lookup | P8 |
+| R9 | Search, reminder, calculator exact, app lock, backup, group notify | P9 |
 
 ## Deferred (post-RC, spec future list)
 Attachments upload (Supabase Storage), export Excel/PDF, recurring transactions, budgets, Compose migration (UI-layer swap only, thanks to §4 rule 6).
