@@ -62,10 +62,11 @@ class WorkManagerSyncScheduler @Inject constructor(
             .enqueueUniquePeriodicWork(PERIODIC_PULL_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
-    /** Drives pull-to-refresh spinners (spec §6.4 latency fix) — true while the one-off requestPull() work is enqueued/running, false once it settles. */
+    /** Drives pull-to-refresh spinners (spec §6.4 latency fix) — true only while the one-off requestPull() work is RUNNING:
+     * ENQUEUED also covers retry backoff (minutes) and waiting offline for network, which left the spinner stuck. */
     override fun observePullActive(): Flow<Boolean> =
         WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(PULL_WORK_NAME)
-            .map { infos -> infos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING } }
+            .map { infos -> isPullActive(infos.map { it.state }) }
 
     override fun scheduleCleanup() {
         val request = PeriodicWorkRequestBuilder<CleanupWorker>(1, TimeUnit.DAYS)
@@ -77,10 +78,13 @@ class WorkManagerSyncScheduler @Inject constructor(
             .enqueueUniquePeriodicWork(CLEANUP_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
-    private companion object {
-        const val PUSH_WORK_NAME = "sync_push"
-        const val PULL_WORK_NAME = "sync_pull"
-        const val PERIODIC_PULL_WORK_NAME = "sync_pull_periodic"
-        const val CLEANUP_WORK_NAME = "cleanup"
+    internal companion object {
+        fun isPullActive(states: List<WorkInfo.State>): Boolean =
+            WorkInfo.State.RUNNING in states
+
+        private const val PUSH_WORK_NAME = "sync_push"
+        private const val PULL_WORK_NAME = "sync_pull"
+        private const val PERIODIC_PULL_WORK_NAME = "sync_pull_periodic"
+        private const val CLEANUP_WORK_NAME = "cleanup"
     }
 }
