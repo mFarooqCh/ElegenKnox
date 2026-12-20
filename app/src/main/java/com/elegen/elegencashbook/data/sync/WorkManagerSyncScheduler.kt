@@ -49,7 +49,10 @@ class WorkManagerSyncScheduler @Inject constructor(
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context)
-            .enqueueUniqueWork(PULL_WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+            // REPLACE, not APPEND: an appended pull waits behind one sitting in retry backoff (minutes)
+            // and repeated refreshes pile up as full pulls. Cancelling mid-pull is safe — a table's
+            // cursor only advances after all its rows are applied, and LWW re-apply is idempotent.
+            .enqueueUniqueWork(PULL_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }
 
     override fun schedulePeriodicPull() {
@@ -83,7 +86,7 @@ class WorkManagerSyncScheduler @Inject constructor(
             WorkInfo.State.RUNNING in states
 
         private const val PUSH_WORK_NAME = "sync_push"
-        private const val PULL_WORK_NAME = "sync_pull"
+        const val PULL_WORK_NAME = "sync_pull"
         private const val PERIODIC_PULL_WORK_NAME = "sync_pull_periodic"
         private const val CLEANUP_WORK_NAME = "cleanup"
     }

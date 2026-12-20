@@ -126,6 +126,7 @@ dependencies {
     // DAO tests on JVM (JUnit4 via vintage engine)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.work.testing)
     // JUnit5 (spec §13); vintage engine keeps legacy JUnit4 tests running
     testImplementation(libs.junit5.api)
     testImplementation(libs.junit5.params)
