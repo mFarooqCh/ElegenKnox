@@ -279,11 +279,11 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 - [ ] Per device: survives logout and guest mode.
 
 ### 9.7 Group Activity Notifications — `feature/group-notifications`
-- [ ] `RemotePull` reports Entries that were **inserted** locally by this pull, with `createdByUid ≠ current user`, not deleted.
-- [ ] No notifications on the first transaction pull after login/install (cursor was 0), and none while the app is in the foreground.
-- [ ] Grouped per Book: "Yyy: 3 new entries by Ali" (member display name when known). Tap → that book.
-- [ ] Settings switch (existing), on by default once notification permission is granted.
-- [ ] Robolectric test: foreign insert notifies, own insert / update / delete / first pull don't.
+- [x] `RemotePull` reports Entries that were **inserted** locally by this pull, with `createdByUid ≠ current user`, not deleted.
+- [x] No notifications on the first transaction pull after login/install (cursor was 0), and none while the app is in the foreground.
+- [x] Grouped per Book: title = Book name, text "3 new entries from your team" (no member display names are stored locally, so no "by Ali"). Tap → that book.
+- [x] Settings switch (existing), on by default once notification permission is granted.
+- [x] JUnit5 test on the pure detection step (`GroupActivityDetectorTest`): foreign insert notifies, own insert / update / delete / first pull don't, grouping per Book.
 
 **Proof Gate P9** (real device; each sub-phase gates its own PR)
 - [ ] 9.1 Typing "pro" shows only "Project Book"; clearing restores the list.

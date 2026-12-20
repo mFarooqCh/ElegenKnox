@@ -110,6 +110,16 @@ class AppPreferences @Inject constructor(
     suspend fun setDailyReminderMinuteOfDay(minuteOfDay: Int) {
         context.dataStore.edit { it[keyDailyReminderMinute] = minuteOfDay }
     }
+
+    // Group Activity Notifications (9.7): per device. Unset = on; they only post once notifications are allowed.
+    private val keyGroupActivityNotifications = booleanPreferencesKey("group_activity_notifications_enabled")
+
+    val groupActivityNotifications: Flow<Boolean> =
+        context.dataStore.data.map { it[keyGroupActivityNotifications] ?: true }
+    suspend fun groupActivityNotificationsNow(): Boolean = groupActivityNotifications.first()
+    suspend fun setGroupActivityNotifications(enabled: Boolean) {
+        context.dataStore.edit { it[keyGroupActivityNotifications] = enabled }
+    }
 }
 
 data class DailyReminderSetting(val enabled: Boolean, val minuteOfDay: Int) {

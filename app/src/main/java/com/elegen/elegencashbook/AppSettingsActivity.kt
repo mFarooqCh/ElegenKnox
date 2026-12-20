@@ -56,6 +56,7 @@ class AppSettingsActivity : AppCompatActivity() {
     ) { granted ->
         Toast.makeText(this, if (granted) "Notifications enabled" else "Notifications denied", Toast.LENGTH_SHORT).show()
         refreshDailyReminderSwitch()
+        refreshGroupActivitySwitch()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,7 +93,6 @@ class AppSettingsActivity : AppCompatActivity() {
         // Not yet backed by real behavior — toggling just acknowledges, same as the other stub rows.
         listOf(
             R.id.switch_app_lock,
-            R.id.switch_group_book_notifications,
             R.id.switch_amount_field_calculator,
         ).forEach { id ->
             findViewById<SwitchCompat>(id).setOnCheckedChangeListener { view, _ ->
@@ -101,6 +101,7 @@ class AppSettingsActivity : AppCompatActivity() {
         }
 
         setupDailyReminder()
+        setupGroupActivityNotifications()
 
         val themeValue = findViewById<TextView>(R.id.theme_value)
         findViewById<LinearLayout>(R.id.row_theme).setOnClickListener { showThemePicker() }
@@ -116,6 +117,7 @@ class AppSettingsActivity : AppCompatActivity() {
         super.onResume()
         // Notifications may have been allowed or blocked in system settings meanwhile.
         refreshDailyReminderSwitch()
+        refreshGroupActivitySwitch()
     }
 
     // --- Daily reminder (9.4) ---
@@ -147,6 +149,31 @@ class AppSettingsActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    // --- Group Activity Notifications (9.7) ---
+
+    private var groupActivityEnabled = true
+
+    private fun setupGroupActivityNotifications() {
+        findViewById<SwitchCompat>(R.id.switch_group_book_notifications).setOnCheckedChangeListener { view, checked ->
+            if (!view.isPressed) return@setOnCheckedChangeListener
+            lifecycleScope.launch { appPreferences.setGroupActivityNotifications(checked) }
+            if (checked && !appNotifications.canPost()) requestNotificationsOrOpenSettings()
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                appPreferences.groupActivityNotifications.collect {
+                    groupActivityEnabled = it
+                    refreshGroupActivitySwitch()
+                }
+            }
+        }
+    }
+
+    private fun refreshGroupActivitySwitch() {
+        findViewById<SwitchCompat>(R.id.switch_group_book_notifications).isChecked =
+            groupActivityEnabled && appNotifications.canPost()
     }
 
     /** Shown on only when it can actually fire: turned on AND notifications allowed. */

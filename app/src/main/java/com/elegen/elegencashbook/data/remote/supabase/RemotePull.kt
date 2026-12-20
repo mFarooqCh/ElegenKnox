@@ -17,8 +17,11 @@ import com.elegen.elegencashbook.data.local.entity.HistoryEntity
 import com.elegen.elegencashbook.data.local.entity.SyncEnvelope
 import com.elegen.elegencashbook.data.local.entity.TransactionEntity
 import com.elegen.elegencashbook.data.local.prefs.AppPreferences
+import com.elegen.elegencashbook.data.notification.GroupActivityNotifier
 import com.elegen.elegencashbook.data.repository.buildChanges
 import com.elegen.elegencashbook.data.sync.ConflictResolver
+import com.elegen.elegencashbook.data.sync.PulledEntry
+import com.elegen.elegencashbook.data.sync.detectGroupActivity
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -55,6 +58,7 @@ class RemotePull @Inject constructor(
     private val prefs: AppPreferences,
     private val logger: Logger,
     private val identity: ActiveIdentity,
+    private val groupActivityNotifier: GroupActivityNotifier,
 ) {
     val isConfigured: Boolean get() = holder.isConfigured
 
@@ -78,11 +82,19 @@ class RemotePull @Inject constructor(
                 bookDao.upsert(remote)
             }
         }
+        val firstTransactionPull = prefs.lastPulledAt(TYPE_TRANSACTION) == 0L
+        val pulledEntries = mutableListOf<PulledEntry>()
         pullTable(TYPE_TRANSACTION, "transactions") { row ->
             val remoteUpdatedAt = parseTimestamp(row.str("updated_at"))
             val local = transactionDao.getById(row.str("id"))
             if (winner(local?.sync, remoteUpdatedAt, row.strOrNull("device_id")) == ConflictResolver.Winner.REMOTE) {
                 val remote = row.toTransactionEntity(remoteUpdatedAt)
+                pulledEntries += PulledEntry(
+                    bookId = remote.bookId,
+                    createdByUid = remote.createdByUid,
+                    existedLocally = local != null,
+                    isDeleted = remote.sync.deletedAt != null,
+                )
                 logOverwriteIfPendingLocal(HistoryEntity.TYPE_TRANSACTION, remote.id, remote.bookId, local?.sync, local?.createdByUid.orEmpty()) {
                     buildChanges(
                         Triple("amountPaisa", local?.amountPaisa, remote.amountPaisa),
@@ -111,6 +123,7 @@ class RemotePull @Inject constructor(
             }
         }
         reconcileLostAccess(client)
+        groupActivityNotifier.notify(detectGroupActivity(pulledEntries, identity.current(), firstTransactionPull))
     }
 
     /**
