@@ -245,9 +245,9 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 - Filter button stays out of scope (follow-up).
 
 ### 9.2 Help → WhatsApp — `feature/help-whatsapp`
-- [ ] Help screen form: Category (Book / Business / Login / Sharing / Calculator feedback / Other, required) + Description (required, multiline).
-- [ ] Pure `SupportMessage.build(category, description, appVersion, androidVersion, deviceModel)` → text. Unit-tested.
-- [ ] Submit → `ACTION_VIEW https://wa.me/923171120889?text=<url-encoded>`. The number is a single constant. With no WhatsApp installed, the link opens in the browser.
+- [x] Help screen form: Category (Book / Business / Login / Sharing / Calculator feedback / Other, required) + Description (required, multiline).
+- [x] Pure `SupportMessage.build(category, description, appVersion, androidVersion, deviceModel)` → text. Unit-tested.
+- [x] Submit → `ACTION_VIEW https://wa.me/923171120889?text=<url-encoded>`. The number is a single constant. With no WhatsApp installed, the link opens in the browser.
 
 ### 9.3 Backup screen — `feature/backup-now`
 - [ ] Data Backup row → `BackupActivity`: last successful sync time, count of un-uploaded changes (`sync_queue` PENDING, existing DAO count), **Back up now** button.
