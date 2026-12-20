@@ -69,7 +69,14 @@ UI (Activity) → ViewModel (StateFlow<UiState>/onEvent) → UseCase → Reposit
 ## Key decisions (don't relitigate)
 
 - Email+password auth, not magic link (simpler, deep-link needed anyway for email confirm).
-- Hosted Supabase, not local Docker (device doesn't need dev-machine Wi-Fi). `local.properties` = hosted URL + publishable key, gitignored. DDL via dashboard SQL Editor only — auto-mode blocks DDL against live DB, don't bypass.
+- Hosted Supabase, not local Docker (device doesn't need dev-machine Wi-Fi). `local.properties` = hosted URL + publishable key, gitignored.
+- Migrations: Claude may apply them itself (Supabase connector `apply_migration`; Supabase CLI not installed). Order is fixed:
+  1. Write the file to `supabase/migrations/` first (git tracks every change, including data backfills).
+  2. **Fresh local backup before every apply, no exceptions.** Needs the DB password, which Claude never holds or writes to a file, so the user runs it (prompts for password; host = Session pooler from dashboard → Connect, direct host is IPv6-only):
+     `/usr/lib/postgresql/17/bin/pg_dump -h <pooler-host> -p 5432 -U postgres.sczjvvcfzadjipjjecat -d postgres --schema=public --no-owner -f ~/elegen_backup_<YYYY-MM-DD-HHMM>.sql`
+     Claude verifies it before applying: file non-empty, created just now, `grep -c "^COPY"` = number of public tables. No verified backup → don't apply.
+  3. Apply, then verify (tables/rows/RLS) with read-only queries.
+  - New RLS that keys access off a membership table needs a backfill for pre-existing rows (P6 lesson: owners lost access until `20261220000001_p6_backfill_owner_memberships.sql`).
 - Identity-scoping (`IdentityManager`): guest sentinel `"guest"` vs real uid. Guest data claimed on login. Logout hides (not deletes) user rows. Legacy `"local"` owner migrated to `"guest"` once at startup.
 - Ownership guard (`ownedBook(bookId)`) on every book mutation — belt-and-suspenders with UI scoping.
 - `lastEntryAt` = wall-clock sync time (`MAX(b.updatedAt, MAX(t.updatedAt))`), never user-picked entry date — backdating must not distort book freshness.
