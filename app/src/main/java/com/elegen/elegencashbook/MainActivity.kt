@@ -7,11 +7,13 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -69,6 +72,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var businessTitle: TextView
     private lateinit var tipCard: View
     private lateinit var emptyBooksCard: View
+    private lateinit var booksHeader: View
+    private lateinit var searchBar: View
+    private lateinit var searchInput: TextInputEditText
+    private lateinit var searchEmpty: TextView
+    private lateinit var closeSearchOnBack: OnBackPressedCallback
     private lateinit var mainRefresh: SwipeRefreshLayout
 
     private var uiState = MainUiState()
@@ -109,6 +117,8 @@ class MainActivity : AppCompatActivity() {
         mainRefresh = findViewById(R.id.main_refresh)
         mainRefresh.setColorSchemeResources(R.color.brand)
         mainRefresh.setOnRefreshListener { viewModel.onEvent(MainUiEvent.Refresh) }
+
+        setUpBookSearch()
 
         findViewById<ImageButton>(R.id.add_members_button).setOnClickListener {
             val business = uiState.activeBusiness
@@ -199,6 +209,38 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setUpBookSearch() {
+        booksHeader = findViewById(R.id.books_header)
+        searchBar = findViewById(R.id.books_search_bar)
+        searchInput = findViewById(R.id.books_search_input)
+        searchEmpty = findViewById(R.id.books_search_empty)
+        closeSearchOnBack = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = closeBookSearch()
+        }
+        onBackPressedDispatcher.addCallback(this, closeSearchOnBack)
+
+        findViewById<ImageButton>(R.id.search_books_button).setOnClickListener { openBookSearch() }
+        findViewById<ImageButton>(R.id.books_search_close).setOnClickListener { closeBookSearch() }
+        searchInput.doAfterTextChanged { viewModel.onEvent(MainUiEvent.SearchChanged(it?.toString().orEmpty())) }
+    }
+
+    private fun openBookSearch() {
+        booksHeader.visibility = View.GONE
+        searchBar.visibility = View.VISIBLE
+        closeSearchOnBack.isEnabled = true
+        searchInput.requestFocus()
+        getSystemService(InputMethodManager::class.java).showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT)
+    }
+
+    private fun closeBookSearch() {
+        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(searchInput.windowToken, 0)
+        searchInput.text = null
+        searchBar.visibility = View.GONE
+        booksHeader.visibility = View.VISIBLE
+        closeSearchOnBack.isEnabled = false
+        viewModel.onEvent(MainUiEvent.SearchClosed)
+    }
+
     private fun render(state: MainUiState) {
         val wasSyncing = uiState.isSyncing
         uiState = state
@@ -217,11 +259,14 @@ class MainActivity : AppCompatActivity() {
         businessSheetSharedLabel?.visibility = if (shared.isEmpty()) View.GONE else View.VISIBLE
         businessSheetSharedList?.visibility = if (shared.isEmpty()) View.GONE else View.VISIBLE
 
-        if (state.books.isEmpty()) {
+        val noMatch = state.hasAnyBooks && state.books.isEmpty()
+        searchEmpty.visibility = if (noMatch) View.VISIBLE else View.GONE
+        if (noMatch) searchEmpty.text = "No books match \u201c${state.searchQuery.trim()}\u201d"
+        if (!state.hasAnyBooks) {
             tipCard.visibility = View.GONE
             emptyBooksCard.visibility = View.VISIBLE
         } else {
-            tipCard.visibility = if (tipDismissed) View.GONE else View.VISIBLE
+            tipCard.visibility = if (tipDismissed || state.searchQuery.isNotBlank()) View.GONE else View.VISIBLE
             emptyBooksCard.visibility = View.GONE
         }
 
@@ -265,6 +310,7 @@ class MainActivity : AppCompatActivity() {
         businessSheetRefresh = sheetRefresh
 
         fun onSelected(business: BusinessItem) {
+            if (searchBar.visibility == View.VISIBLE) closeBookSearch()
             viewModel.onEvent(MainUiEvent.SelectBusiness(business.id))
             dialog.dismiss()
         }

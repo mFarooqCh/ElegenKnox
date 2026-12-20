@@ -80,7 +80,10 @@ fun SessionState.toAccountUi(): AccountUi = when (this) {
 data class MainUiState(
     val businesses: List<BusinessItem> = emptyList(),
     val activeBusiness: BusinessItem? = null,
+    /** Books after the search filter; [hasAnyBooks] tells "no books yet" apart from "no match". */
     val books: List<BookItem> = emptyList(),
+    val hasAnyBooks: Boolean = false,
+    val searchQuery: String = "",
     val account: AccountUi = AccountUi(loggedIn = false, label = "Guest"),
     /** First launch, no auth choice made yet, server configured → UI shows the login screen once. */
     val promptLogin: Boolean = false,
@@ -104,6 +107,8 @@ sealed interface MainUiEvent {
     data object ErrorShown : MainUiEvent
     /** Pull-to-refresh gesture (books list / business switcher blade). */
     data object Refresh : MainUiEvent
+    data class SearchChanged(val query: String) : MainUiEvent
+    data object SearchClosed : MainUiEvent
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -131,11 +136,12 @@ class MainViewModel @Inject constructor(
 
     private val serverConfigured = authRepository.isConfigured
     private val _errorMessage = MutableStateFlow<String?>(null)
+    private val _searchQuery = MutableStateFlow("")
 
     val state: StateFlow<MainUiState> =
         combine(
             listMyBusinesses(), observeActiveBusinessId(), observeSession(),
-            settings.guestModeChosen, _errorMessage, observePullActive(),
+            settings.guestModeChosen, _errorMessage, observePullActive(), _searchQuery,
         ) { values ->
             @Suppress("UNCHECKED_CAST")
             val businesses = values[0] as List<BusinessOverview>
@@ -144,9 +150,10 @@ class MainViewModel @Inject constructor(
             val guestChosen = values[3] as Boolean
             val error = values[4] as String?
             val isSyncing = values[5] as Boolean
+            val query = values[6] as String
             // Fall back to the first business when nothing was ever selected.
             val active = businesses.find { it.business.id == activeId } ?: businesses.firstOrNull()
-            Inputs(businesses, active, session, guestChosen, error, isSyncing)
+            Inputs(businesses, active, session, guestChosen, error, isSyncing, query)
         }.flatMapLatest { inputs ->
             val booksFlow = inputs.active?.let { listBooks(it.business.id) } ?: flowOf(emptyList())
             booksFlow.map { books -> buildState(inputs, books) }
@@ -162,7 +169,11 @@ class MainViewModel @Inject constructor(
 
     fun onEvent(event: MainUiEvent) {
         when (event) {
-            is MainUiEvent.SelectBusiness -> viewModelScope.launch { switchBusiness(event.id) }
+            is MainUiEvent.SelectBusiness -> {
+                // An old query would silently hide books in the newly selected business.
+                _searchQuery.value = ""
+                viewModelScope.launch { switchBusiness(event.id) }
+            }
             is MainUiEvent.AddBook -> {
                 val activeId = state.value.activeBusiness?.id ?: return
                 runGuarded { createBook(activeId, event.name) }
@@ -182,6 +193,8 @@ class MainViewModel @Inject constructor(
             }
             MainUiEvent.ErrorShown -> _errorMessage.value = null
             MainUiEvent.Refresh -> refreshNow()
+            is MainUiEvent.SearchChanged -> _searchQuery.value = event.query
+            MainUiEvent.SearchClosed -> _searchQuery.value = ""
         }
     }
 
@@ -192,10 +205,15 @@ class MainViewModel @Inject constructor(
         val guestChosen: Boolean,
         val errorMessage: String?,
         val isSyncing: Boolean,
+        val searchQuery: String,
     )
 
     private suspend fun buildState(inputs: Inputs, books: List<BookWithBalance>): MainUiState {
-        return buildListState(inputs.businesses, inputs.active, books).copy(
+        val listState = buildListState(inputs.businesses, inputs.active, books)
+        return listState.copy(
+            books = filterBooksByName(listState.books, inputs.searchQuery),
+            hasAnyBooks = listState.books.isNotEmpty(),
+            searchQuery = inputs.searchQuery,
             account = inputs.session.toAccountUi(),
             promptLogin = serverConfigured &&
                 inputs.session is SessionState.Guest &&
