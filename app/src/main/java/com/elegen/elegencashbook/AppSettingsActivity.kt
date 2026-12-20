@@ -28,6 +28,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.elegen.elegencashbook.core.applock.DeviceLock
 import com.elegen.elegencashbook.data.local.prefs.AppPreferences
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -80,7 +81,6 @@ class AppSettingsActivity : AppCompatActivity() {
 
         // Not yet backed by real behavior — toggling just acknowledges, same as the other stub rows.
         listOf(
-            R.id.switch_app_lock,
             R.id.switch_group_book_notifications,
             R.id.switch_amount_field_calculator,
         ).forEach { id ->
@@ -88,6 +88,8 @@ class AppSettingsActivity : AppCompatActivity() {
                 if (view.isPressed) comingSoon()
             }
         }
+
+        setupAppLockRow()
 
         val themeValue = findViewById<TextView>(R.id.theme_value)
         findViewById<LinearLayout>(R.id.row_theme).setOnClickListener { showThemePicker() }
@@ -180,6 +182,35 @@ class AppSettingsActivity : AppCompatActivity() {
             val mode = ThemeMode.fromKey(item.id)
             lifecycleScope.launch { appPreferences.setThemeMode(mode) }
             AppCompatDelegate.setDefaultNightMode(mode.nightMode)
+        }
+    }
+
+    // --- App Lock (9.6) ---
+    private fun setupAppLockRow() {
+        val lockSwitch = findViewById<SwitchCompat>(R.id.switch_app_lock)
+        val subtitle = findViewById<TextView>(R.id.app_lock_subtitle)
+        val defaultSubtitle = subtitle.text
+        // Turning it on needs one successful unlock first, so nobody locks themselves out blind.
+        val prompt = DeviceLock.prompt(
+            this,
+            onSuccess = { lifecycleScope.launch { appPreferences.setAppLockEnabled(true) } },
+            onFailed = {},
+        )
+        // The pref drives the switch; a tap only asks for the change.
+        lockSwitch.setOnClickListener {
+            val wantOn = lockSwitch.isChecked
+            lockSwitch.isChecked = !wantOn
+            if (wantOn) prompt.show("Turn on App Lock")
+            else lifecycleScope.launch { appPreferences.setAppLockEnabled(false) }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Re-checked on every return: the user may have just set a screen lock in system settings.
+                val available = DeviceLock.isAvailable(this@AppSettingsActivity)
+                lockSwitch.isEnabled = available
+                subtitle.text = if (available) defaultSubtitle else "Set a screen lock first"
+                appPreferences.appLockEnabled.collect { lockSwitch.isChecked = it && available }
+            }
         }
     }
 }

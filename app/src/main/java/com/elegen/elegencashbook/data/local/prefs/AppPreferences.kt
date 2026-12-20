@@ -1,6 +1,7 @@
 package com.elegen.elegencashbook.data.local.prefs
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -51,7 +52,12 @@ class AppPreferences @Inject constructor(
     suspend fun clearAll() {
         cachedDeviceId = null
         _guestModeChosen.value = false
-        context.dataStore.edit { it.clear() }
+        context.dataStore.edit {
+            // App Lock guards the phone, not an account: it must survive "sign out and wipe".
+            val appLock = it[keyAppLockEnabled]
+            it.clear()
+            if (appLock != null) it[keyAppLockEnabled] = appLock
+        }
     }
 
     private val deviceIdMutex = Mutex()
@@ -89,5 +95,14 @@ class AppPreferences @Inject constructor(
             cachedDeviceId = id
             id
         }
+    }
+
+    // --- App Lock (9.6): per device, survives logout and guest mode ---
+    private val keyAppLockEnabled = booleanPreferencesKey("app_lock_enabled")
+
+    val appLockEnabled: Flow<Boolean> = context.dataStore.data.map { it[keyAppLockEnabled] ?: false }
+    suspend fun appLockEnabledNow(): Boolean = appLockEnabled.first()
+    suspend fun setAppLockEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[keyAppLockEnabled] = enabled }
     }
 }
