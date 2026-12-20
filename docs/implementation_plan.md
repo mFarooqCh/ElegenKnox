@@ -264,12 +264,12 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 - [ ] Unit test the "already has an entry today" query (Robolectric, Room) including other-user entries not counting and deleted entries not counting.
 
 ### 9.5 Amount Field Calculator (3 styles) — `feature/amount-calculator`
-- [ ] `core/money/AmountExpression`: pure parser/evaluator (`+ − × ÷`, precedence, decimals) → `Money` or error. Rejects ≤ 0, divide-by-zero, malformed input. JUnit5 tests incl. paisa-exact rounding cases.
-- [ ] Settings: master switch (existing) + "Calculator style: Inline / Keypad / Tally" picker (default Inline), shown when on.
-- [ ] **Inline:** operator chips above the keyboard, live result under the field, evaluated on save.
-- [ ] **Keypad:** custom keypad bottom panel replaces the system keyboard for the amount field.
-- [ ] **Tally:** "+ add item" list (amount + optional label). Total → amount. If the remark is empty, it is prefilled with labels ("Tea 200, Bread 150"), still editable.
-- [ ] Only the final amount is saved. Works on both add and edit (the existing amount is the starting value).
+- [x] `core/money/AmountExpression`: pure parser/evaluator (`+ − × ÷`, precedence, decimals) → `Money` or error. Rejects ≤ 0, divide-by-zero, malformed input. JUnit5 tests incl. paisa-exact rounding cases.
+- [x] Settings: master switch (existing) + "Calculator style: Inline / Keypad / Tally" picker (default Inline), shown when on.
+- [x] **Inline:** operator chips above the keyboard, live result under the field, evaluated on save.
+- [x] **Keypad:** custom keypad bottom panel replaces the system keyboard for the amount field.
+- [x] **Tally:** "+ add item" list (amount + optional label). Total → amount. If the remark is empty, it is prefilled with labels ("Tea 200, Bread 150"), still editable.
+- [x] Only the final amount is saved. Works on both add and edit (the existing amount is the starting value).
 
 ### 9.6 App Lock — `feature/app-lock`
 - [ ] `androidx.biometric` dependency. `BiometricPrompt` with `BIOMETRIC_STRONG | DEVICE_CREDENTIAL` (phone's own lock, no app PIN stored).

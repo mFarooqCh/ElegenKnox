@@ -1,6 +1,7 @@
 package com.elegen.elegencashbook.data.local.prefs
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -89,5 +90,26 @@ class AppPreferences @Inject constructor(
             cachedDeviceId = id
             id
         }
+    }
+
+    // ── 9.5 Amount Field Calculator (per device) ──
+    private val keyCalculatorEnabled = booleanPreferencesKey("calculator_enabled")
+    private val keyCalculatorStyle = stringPreferencesKey("calculator_style")
+
+    val calculatorEnabled: Flow<Boolean> = context.dataStore.data.map { it[keyCalculatorEnabled] ?: false }
+    val calculatorStyle: Flow<CalculatorStyle> =
+        context.dataStore.data.map { CalculatorStyle.fromKey(it[keyCalculatorStyle]) }
+
+    suspend fun setCalculatorEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[keyCalculatorEnabled] = enabled }
+    }
+    suspend fun setCalculatorStyle(style: CalculatorStyle) {
+        context.dataStore.edit { it[keyCalculatorStyle] = style.key }
+    }
+
+    /** Style the Entry form should use right now; null = calculator off (plain amount field). */
+    suspend fun activeCalculatorStyle(): CalculatorStyle? {
+        val prefs = context.dataStore.data.first()
+        return if (prefs[keyCalculatorEnabled] == true) CalculatorStyle.fromKey(prefs[keyCalculatorStyle]) else null
     }
 }

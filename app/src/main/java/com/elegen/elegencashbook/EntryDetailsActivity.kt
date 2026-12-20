@@ -25,13 +25,17 @@ import com.elegen.elegencashbook.ui.EntryFormDialog
 import com.elegen.elegencashbook.ui.HistoryDialog
 import com.elegen.elegencashbook.ui.PickTargetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.elegen.elegencashbook.data.local.prefs.AppPreferences
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class EntryDetailsActivity : AppCompatActivity() {
 
     private val viewModel: EntryDetailsViewModel by viewModels()
+    @Inject lateinit var appPreferences: AppPreferences
 
     private lateinit var accentStrip: View
     private lateinit var typeChip: TextView
@@ -189,10 +193,12 @@ class EntryDetailsActivity : AppCompatActivity() {
     // ─────────────────────────────────────────────────────────────────────
     // Edit — reuses the same bottom sheet as add-entry, prefilled, type fixed.
     // ─────────────────────────────────────────────────────────────────────
-    private fun showEditDialog() {
+    private fun showEditDialog(): Job = lifecycleScope.launch {
         val state = uiState
+        val calculator = appPreferences.activeCalculatorStyle()
         EntryFormDialog.show(
-            context = this,
+            context = this@EntryDetailsActivity,
+            calculator = calculator,
             isCashIn = state.isCashIn,
             editing = true,
             prefill = EntryFormDialog.Prefill(

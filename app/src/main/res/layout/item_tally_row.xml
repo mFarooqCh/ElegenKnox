@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One Tally calculator item (9.5): amount + optional label. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <EditText
+        android:id="@+id/et_tally_amount"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_pill_outline"
+        android:paddingHorizontal="12dp"
+        android:hint="Amount"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal"
+        android:textColor="@color/text_dark"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/et_tally_label"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_weight="1.4"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_pill_outline"
+        android:paddingHorizontal="12dp"
+        android:hint="Label (optional)"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLength="40"
+        android:textColor="@color/text_dark"
+        android:textSize="15sp" />
+
+    <ImageButton
+        android:id="@+id/btn_tally_remove"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="8dp"
+        android:src="@drawable/ic_close"
+        android:contentDescription="Remove item"
+        app:tint="@color/text_muted" />
+</LinearLayout>

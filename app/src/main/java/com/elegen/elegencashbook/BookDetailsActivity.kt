@@ -38,13 +38,17 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.elegen.elegencashbook.data.local.prefs.AppPreferences
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class BookDetailsActivity : AppCompatActivity() {
 
     private val viewModel: BookDetailsViewModel by viewModels()
+    @Inject lateinit var appPreferences: AppPreferences
 
     private lateinit var tvNetBalance:      TextView
     private lateinit var tvEntriesInBook:   TextView
@@ -138,8 +142,9 @@ class BookDetailsActivity : AppCompatActivity() {
     // ─────────────────────────────────────────────────────────────────────
     // Bottom-sheet dialog
     // ─────────────────────────────────────────────────────────────────────
-    private fun showEntryDialog(isCashIn: Boolean) {
-        EntryFormDialog.show(context = this, isCashIn = isCashIn, editing = false) { amount, description, entryAt, reopen ->
+    private fun showEntryDialog(isCashIn: Boolean): Job = lifecycleScope.launch {
+        val calculator = appPreferences.activeCalculatorStyle()
+        EntryFormDialog.show(context = this@BookDetailsActivity, isCashIn = isCashIn, editing = false, calculator = calculator) { amount, description, entryAt, reopen ->
             viewModel.onEvent(
                 BookDetailsUiEvent.SaveEntry(
                     amount = amount,

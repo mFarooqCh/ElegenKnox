@@ -16,6 +16,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatActivity
+import com.elegen.elegencashbook.data.local.prefs.CalculatorStyle
 import com.elegen.elegencashbook.data.local.prefs.ThemeMode
 import com.elegen.elegencashbook.feature.auth.ChangePasswordUiEvent
 import com.elegen.elegencashbook.feature.auth.ChangePasswordViewModel
@@ -32,6 +33,7 @@ import com.elegen.elegencashbook.data.local.prefs.AppPreferences
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -82,12 +84,13 @@ class AppSettingsActivity : AppCompatActivity() {
         listOf(
             R.id.switch_app_lock,
             R.id.switch_group_book_notifications,
-            R.id.switch_amount_field_calculator,
         ).forEach { id ->
             findViewById<SwitchCompat>(id).setOnCheckedChangeListener { view, _ ->
                 if (view.isPressed) comingSoon()
             }
         }
+
+        setUpCalculatorRows()
 
         val themeValue = findViewById<TextView>(R.id.theme_value)
         findViewById<LinearLayout>(R.id.row_theme).setOnClickListener { showThemePicker() }
@@ -180,6 +183,39 @@ class AppSettingsActivity : AppCompatActivity() {
             val mode = ThemeMode.fromKey(item.id)
             lifecycleScope.launch { appPreferences.setThemeMode(mode) }
             AppCompatDelegate.setDefaultNightMode(mode.nightMode)
+        }
+    }
+
+    // ── 9.5 Amount Field Calculator ──
+    private fun setUpCalculatorRows() {
+        val switch = findViewById<SwitchCompat>(R.id.switch_amount_field_calculator)
+        val styleRow = findViewById<LinearLayout>(R.id.row_calculator_style)
+        val styleValue = findViewById<TextView>(R.id.calculator_style_value)
+        // Writing back the value the collector just set is a no-op (DataStore skips equal data).
+        switch.setOnCheckedChangeListener { _, checked ->
+            styleRow.visibility = if (checked) View.VISIBLE else View.GONE
+            lifecycleScope.launch { appPreferences.setCalculatorEnabled(checked) }
+        }
+        styleRow.setOnClickListener {
+            lifecycleScope.launch {
+                val current = appPreferences.calculatorStyle.first()
+                PickTargetDialog.show(
+                    context = this@AppSettingsActivity,
+                    iconRes = R.drawable.ic_calculator,
+                    headerTitle = "Calculator style",
+                    headerSubtitle = "How the amount field helps you add up",
+                    items = CalculatorStyle.entries.map { PickTargetDialog.Item(it.key, it.label, it.desc, R.drawable.ic_calculator) },
+                    selectedId = current.key,
+                ) { item ->
+                    lifecycleScope.launch { appPreferences.setCalculatorStyle(CalculatorStyle.fromKey(item.id)) }
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { appPreferences.calculatorEnabled.collect { switch.isChecked = it } }
+                launch { appPreferences.calculatorStyle.collect { styleValue.text = it.label } }
+            }
         }
     }
 }
