@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import com.elegen.elegencashbook.data.identity.IdentityManager
 import com.elegen.elegencashbook.data.local.prefs.AppPreferences
+import com.elegen.elegencashbook.data.notification.AppNotifications
+import com.elegen.elegencashbook.data.reminder.DailyReminderScheduler
 import com.elegen.elegencashbook.domain.repository.SyncScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.runBlocking
@@ -16,6 +18,8 @@ class ElegenApp : Application() {
     @Inject lateinit var identityManager: IdentityManager
     @Inject lateinit var syncScheduler: SyncScheduler
     @Inject lateinit var appPreferences: AppPreferences
+    @Inject lateinit var appNotifications: AppNotifications
+    @Inject lateinit var dailyReminderScheduler: DailyReminderScheduler
 
     override fun onCreate() {
         super.onCreate()
@@ -28,5 +32,8 @@ class ElegenApp : Application() {
         syncScheduler.requestPull()
         syncScheduler.schedulePeriodicPull()
         syncScheduler.scheduleCleanup()
+        appNotifications.createChannels()
+        // Every process start re-arms, which also covers app updates and a force-stop wiping alarms.
+        dailyReminderScheduler.rescheduleInBackground()
     }
 }

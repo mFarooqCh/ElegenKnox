@@ -256,12 +256,12 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 - [ ] Covers the "pending count + manual retry" half of the P8 Sync-screen item. The dead-letter list stays in P8.
 
 ### 9.4 Notifications fix + Daily Reminder — `feature/daily-reminder`
-- [ ] Manifest: add `POST_NOTIFICATIONS` (bug: the current button silently fails on Android 13+), `RECEIVE_BOOT_COMPLETED`.
-- [ ] Two notification channels: "Daily reminder", "Group activity".
-- [ ] Settings row "Daily reminder" (switch + time, default on at 22:00 once permission is granted).
-- [ ] `AlarmManager.setWindow` (inexact, no exact-alarm permission) → receiver checks "does the current user have an Entry dated today, any book or business?" → posts the notification only if not. Re-arms the next day, after boot and after a time change. Works for guests.
-- [ ] Tap → home screen.
-- [ ] Unit test the "already has an entry today" query (Robolectric, Room) including other-user entries not counting and deleted entries not counting.
+- [x] Manifest: add `POST_NOTIFICATIONS` (bug: the current button silently fails on Android 13+), `RECEIVE_BOOT_COMPLETED`.
+- [x] Two notification channels: "Daily reminder", "Group activity".
+- [x] Settings row "Daily reminder" (switch + time, default on at 22:00 once permission is granted).
+- [x] `AlarmManager.setWindow` (inexact, no exact-alarm permission) → receiver checks "does the current user have an Entry dated today, any book or business?" → posts the notification only if not. Re-arms the next day, after boot and after a time change. Works for guests.
+- [x] Tap → home screen.
+- [x] Unit test the "already has an entry today" query (Robolectric, Room) including other-user entries not counting and deleted entries not counting.
 
 ### 9.5 Amount Field Calculator (3 styles) — `feature/amount-calculator`
 - [ ] `core/money/AmountExpression`: pure parser/evaluator (`+ − × ÷`, precedence, decimals) → `Money` or error. Rejects ≤ 0, divide-by-zero, malformed input. JUnit5 tests incl. paisa-exact rounding cases.

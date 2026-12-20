@@ -436,6 +436,9 @@ class TransactionRepositoryImpl @Inject constructor(
             copy.toDomain()
         }
     }
+
+    override suspend fun hasOwnEntryBetween(startInclusive: Long, endExclusive: Long): Boolean =
+        dao.hasOwnEntryBetween(identity.resolved(), startInclusive, endExclusive)
 }
 
 @Singleton

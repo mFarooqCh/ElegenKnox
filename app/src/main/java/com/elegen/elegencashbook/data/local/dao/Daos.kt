@@ -184,6 +184,22 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE bookId = :bookId AND deletedAt IS NULL")
     suspend fun getAllActiveByBook(bookId: String): List<TransactionEntity>
 
+    /**
+     * Daily Reminder skip check: does [uid] have a live Entry whose user-picked date falls in
+     * [startInclusive, endExclusive)? Own entries only — a teammate's Entry in a Group Book must
+     * not silence my reminder. Runs once a day, so no dedicated (createdByUid, createdAt) index.
+     */
+    @Query(
+        """
+        SELECT EXISTS(
+          SELECT 1 FROM transactions
+          WHERE createdByUid = :uid AND deletedAt IS NULL
+            AND createdAt >= :startInclusive AND createdAt < :endExclusive
+        )
+        """
+    )
+    suspend fun hasOwnEntryBetween(uid: String, startInclusive: Long, endExclusive: Long): Boolean
+
     @Query("UPDATE transactions SET createdByUid = :uid, updatedAt = :now, syncState = 'PENDING' WHERE createdByUid = :guest")
     suspend fun claimCreator(guest: String, uid: String, now: Long)
 

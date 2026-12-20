@@ -289,4 +289,62 @@ class DaoTest {
         db.transactionDao().upsert(deleted.copy(sync = deleted.sync.copy(deletedAt = null, version = 3)))
         assertEquals(1, db.transactionDao().observeActiveByBook("bk").first().size)
     }
+
+    // --- Daily Reminder skip check (9.4) ---
+
+    private val zone = java.time.ZoneId.of("Asia/Karachi")
+    private val today = java.time.LocalDate.of(2026, 12, 20)
+    private val dayStart = today.atStartOfDay(zone).toInstant().toEpochMilli()
+    private val dayEnd = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+    private fun at(date: java.time.LocalDate, hour: Int, minute: Int) =
+        date.atTime(hour, minute).atZone(zone).toInstant().toEpochMilli()
+
+    private suspend fun hasEntryToday(uid: String = "u1") =
+        db.transactionDao().hasOwnEntryBetween(uid, dayStart, dayEnd)
+
+    @Test
+    fun `reminder check - my entry dated today counts`() = runBlocking {
+        db.businessDao().upsert(business("biz"))
+        db.bookDao().upsert(book("bk", "biz"))
+        db.transactionDao().upsert(entry("t1", "bk", "CASH_IN", 100, createdBy = "u1", createdAt = at(today, 9, 30)))
+        assertEquals(true, hasEntryToday())
+    }
+
+    @Test
+    fun `reminder check - another user's entry today does not count`() = runBlocking {
+        db.businessDao().upsert(business("biz"))
+        db.bookDao().upsert(book("bk", "biz"))
+        db.transactionDao().upsert(entry("t1", "bk", "CASH_IN", 100, createdBy = "u2", createdAt = at(today, 9, 30)))
+        assertEquals(false, hasEntryToday())
+        assertEquals(true, hasEntryToday("u2"))
+    }
+
+    @Test
+    fun `reminder check - deleted entry does not count`() = runBlocking {
+        db.businessDao().upsert(business("biz"))
+        db.bookDao().upsert(book("bk", "biz"))
+        db.transactionDao().upsert(entry("t1", "bk", "CASH_OUT", 100, createdAt = at(today, 9, 30), deletedAt = 5L))
+        assertEquals(false, hasEntryToday())
+    }
+
+    @Test
+    fun `reminder check - day boundaries are local midnight`() = runBlocking {
+        db.businessDao().upsert(business("biz"))
+        db.bookDao().upsert(book("bk", "biz"))
+        db.transactionDao().upsert(entry("y", "bk", "CASH_IN", 100, createdAt = at(today.minusDays(1), 23, 59)))
+        db.transactionDao().upsert(entry("t", "bk", "CASH_IN", 100, createdAt = at(today.plusDays(1), 0, 0)))
+        assertEquals(false, hasEntryToday())
+
+        db.transactionDao().upsert(entry("m", "bk", "CASH_IN", 100, createdAt = at(today, 0, 0)))
+        assertEquals(true, hasEntryToday())
+    }
+
+    @Test
+    fun `reminder check - guest entries count for the guest identity`() = runBlocking {
+        db.businessDao().upsert(business("biz", owner = "guest"))
+        db.bookDao().upsert(book("bk", "biz", owner = "guest"))
+        db.transactionDao().upsert(entry("t1", "bk", "CASH_IN", 100, createdBy = "guest", createdAt = at(today, 21, 0)))
+        assertEquals(true, hasEntryToday("guest"))
+        assertEquals(false, hasEntryToday("u1"))
+    }
 }

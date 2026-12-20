@@ -1,6 +1,10 @@
 package com.elegen.elegencashbook
 
 import android.Manifest
+import android.app.TimePickerDialog
+import android.content.Intent
+import android.provider.Settings
+import android.text.format.DateFormat
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -29,6 +33,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.elegen.elegencashbook.data.local.prefs.AppPreferences
+import com.elegen.elegencashbook.data.notification.AppNotifications
+import com.elegen.elegencashbook.data.reminder.DailyReminderScheduler
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
@@ -39,12 +47,15 @@ import javax.inject.Inject
 class AppSettingsActivity : AppCompatActivity() {
 
     @Inject lateinit var appPreferences: AppPreferences
+    @Inject lateinit var appNotifications: AppNotifications
+    @Inject lateinit var dailyReminderScheduler: DailyReminderScheduler
     private val changePasswordViewModel: ChangePasswordViewModel by viewModels()
 
     private val requestNotificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         Toast.makeText(this, if (granted) "Notifications enabled" else "Notifications denied", Toast.LENGTH_SHORT).show()
+        refreshDailyReminderSwitch()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +100,8 @@ class AppSettingsActivity : AppCompatActivity() {
             }
         }
 
+        setupDailyReminder()
+
         val themeValue = findViewById<TextView>(R.id.theme_value)
         findViewById<LinearLayout>(R.id.row_theme).setOnClickListener { showThemePicker() }
 
@@ -97,6 +110,80 @@ class AppSettingsActivity : AppCompatActivity() {
                 appPreferences.themeMode.collect { themeValue.text = it.label }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Notifications may have been allowed or blocked in system settings meanwhile.
+        refreshDailyReminderSwitch()
+    }
+
+    // --- Daily reminder (9.4) ---
+
+    private var dailyReminderEnabled = true
+    private var dailyReminderMinute = 0
+
+    private fun setupDailyReminder() {
+        val switch = findViewById<SwitchCompat>(R.id.switch_daily_reminder)
+        val timeText = findViewById<TextView>(R.id.daily_reminder_time)
+        switch.setOnCheckedChangeListener { view, checked ->
+            if (!view.isPressed) return@setOnCheckedChangeListener
+            lifecycleScope.launch {
+                appPreferences.setDailyReminderEnabled(checked)
+                dailyReminderScheduler.reschedule()
+            }
+            if (checked && !appNotifications.canPost()) requestNotificationsOrOpenSettings()
+        }
+        findViewById<LinearLayout>(R.id.row_daily_reminder).setOnClickListener { showReminderTimePicker() }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                appPreferences.dailyReminder.collect { setting ->
+                    dailyReminderEnabled = setting.enabled
+                    dailyReminderMinute = setting.minuteOfDay
+                    val time = LocalTime.of(setting.minuteOfDay / 60, setting.minuteOfDay % 60)
+                    val pattern = if (DateFormat.is24HourFormat(this@AppSettingsActivity)) "HH:mm" else "h:mm a"
+                    timeText.text = "Every day at ${time.format(DateTimeFormatter.ofPattern(pattern))}, if no entry is dated today"
+                    refreshDailyReminderSwitch()
+                }
+            }
+        }
+    }
+
+    /** Shown on only when it can actually fire: turned on AND notifications allowed. */
+    private fun refreshDailyReminderSwitch() {
+        findViewById<SwitchCompat>(R.id.switch_daily_reminder).isChecked =
+            dailyReminderEnabled && appNotifications.canPost()
+    }
+
+    private fun requestNotificationsOrOpenSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            // Permission held but notifications blocked in system settings: only the user can unblock.
+            startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            )
+        }
+    }
+
+    private fun showReminderTimePicker() {
+        TimePickerDialog(
+            this,
+            { _, hour, minute ->
+                lifecycleScope.launch {
+                    appPreferences.setDailyReminderMinuteOfDay(hour * 60 + minute)
+                    appPreferences.setDailyReminderEnabled(true)
+                    dailyReminderScheduler.reschedule()
+                }
+                if (!appNotifications.canPost()) requestNotificationsOrOpenSettings()
+            },
+            dailyReminderMinute / 60,
+            dailyReminderMinute % 60,
+            DateFormat.is24HourFormat(this),
+        ).show()
     }
 
     private fun showChangePasswordDialog() {

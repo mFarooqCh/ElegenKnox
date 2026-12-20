@@ -20,6 +20,8 @@ import com.elegen.elegencashbook.domain.repository.SettingsRepository
 import com.elegen.elegencashbook.domain.repository.SyncScheduler
 import com.elegen.elegencashbook.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** Use cases (spec §12): one job each. Constructor-injected repository interfaces only. */
@@ -184,5 +186,14 @@ class GetBalance @Inject constructor() {
         val totalIn = entries.filter { it.type == EntryType.CASH_IN }.map { it.amount }.sum()
         val totalOut = entries.filter { it.type == EntryType.CASH_OUT }.map { it.amount }.sum()
         return BalanceSummary(totalIn, totalOut)
+    }
+}
+
+/** Daily Reminder skip check: any Entry of mine dated [today] (local day in [zone]), in any Book or Business. */
+class HasOwnEntryOnDay @Inject constructor(private val repo: TransactionRepository) {
+    suspend operator fun invoke(today: LocalDate, zone: ZoneId): Boolean {
+        val start = today.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        return repo.hasOwnEntryBetween(start, end)
     }
 }

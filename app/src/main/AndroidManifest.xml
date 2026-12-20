@@ -4,6 +4,10 @@
 
     <!-- Sync only; app is offline-first (constitution §1) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Daily Reminder / Group Activity Notifications (runtime prompt on Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Re-arm the Daily Reminder alarm after a reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".ElegenApp"
@@ -70,6 +74,20 @@
         <activity
             android:name=".HelpActivity"
             android:exported="false" />
+
+        <receiver
+            android:name=".data.reminder.DailyReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".data.reminder.DailyReminderRescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

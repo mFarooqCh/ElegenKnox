@@ -61,6 +61,8 @@ interface TransactionRepository {
     suspend fun move(id: String, targetBookId: String)
     /** Copies the entry into another book; the original stays where it is. */
     suspend fun copyTo(id: String, targetBookId: String): Transaction
+    /** True when the current identity has a live Entry dated (user-picked date) in [startInclusive, endExclusive). */
+    suspend fun hasOwnEntryBetween(startInclusive: Long, endExclusive: Long): Boolean
 }
 
 /** Read-only edit-history trail (edit-history feature). Writes are internal to Book/TransactionRepositoryImpl — they already own the mutation's transaction boundary. */

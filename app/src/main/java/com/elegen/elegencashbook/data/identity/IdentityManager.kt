@@ -10,6 +10,7 @@ import com.elegen.elegencashbook.data.local.db.AppDatabase
 import com.elegen.elegencashbook.domain.model.SessionState
 import com.elegen.elegencashbook.domain.repository.AuthRepository
 import com.elegen.elegencashbook.domain.repository.SyncScheduler
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,12 @@ interface ActiveIdentity {
 
     /** Snapshot for stamping new writes. */
     fun current(): String
+
+    /**
+     * Like [current], but first waits until the stored session has been read — a cold process
+     * (e.g. woken by the Daily Reminder alarm) still reports the guest sentinel until then.
+     */
+    suspend fun resolved(): String = current()
 }
 
 /**
@@ -54,6 +61,7 @@ class IdentityManager @Inject constructor(
 ) : ActiveIdentity {
     private val _activeUid = MutableStateFlow(GUEST_UID)
     override val activeUid: StateFlow<String> = _activeUid.asStateFlow()
+    private val sessionResolved = CompletableDeferred<Unit>()
 
     init {
         scope.launch {
@@ -70,8 +78,12 @@ class IdentityManager @Inject constructor(
                         // and pulls anything from other devices/reinstalls (spec §6.4 hydration).
                         syncScheduler.requestPush()
                         syncScheduler.requestPull()
+                        sessionResolved.complete(Unit)
                     }
-                    SessionState.Guest -> _activeUid.value = GUEST_UID
+                    SessionState.Guest -> {
+                        _activeUid.value = GUEST_UID
+                        sessionResolved.complete(Unit)
+                    }
                     SessionState.Loading -> Unit // keep current until resolved
                 }
             }
@@ -79,6 +91,11 @@ class IdentityManager @Inject constructor(
     }
 
     override fun current(): String = _activeUid.value
+
+    override suspend fun resolved(): String {
+        sessionResolved.await()
+        return current()
+    }
 
     private suspend fun reassignOwner(from: String, to: String) {
         if (from == to) return

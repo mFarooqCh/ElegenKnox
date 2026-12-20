@@ -63,6 +63,9 @@ private class FakeTransactionRepository : TransactionRepository {
         rows.value = rows.value + (copy to null)
         return copy
     }
+
+    override suspend fun hasOwnEntryBetween(startInclusive: Long, endExclusive: Long): Boolean =
+        rows.value.any { (tx, del) -> del == null && tx.createdAt >= startInclusive && tx.createdAt < endExclusive }
 }
 
 class UseCasesTest {

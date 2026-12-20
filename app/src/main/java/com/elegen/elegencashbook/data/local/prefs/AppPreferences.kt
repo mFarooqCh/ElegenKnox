@@ -1,7 +1,9 @@
 package com.elegen.elegencashbook.data.local.prefs
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -89,5 +91,29 @@ class AppPreferences @Inject constructor(
             cachedDeviceId = id
             id
         }
+    }
+
+    // Daily Reminder (9.4): per device. Unset = on at 22:00; it only posts once notifications are allowed.
+    private val keyDailyReminderEnabled = booleanPreferencesKey("daily_reminder_enabled")
+    private val keyDailyReminderMinute = intPreferencesKey("daily_reminder_minute_of_day")
+
+    val dailyReminder: Flow<DailyReminderSetting> = context.dataStore.data.map {
+        DailyReminderSetting(
+            enabled = it[keyDailyReminderEnabled] ?: true,
+            minuteOfDay = it[keyDailyReminderMinute] ?: DailyReminderSetting.DEFAULT_MINUTE_OF_DAY,
+        )
+    }
+    suspend fun dailyReminderNow(): DailyReminderSetting = dailyReminder.first()
+    suspend fun setDailyReminderEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[keyDailyReminderEnabled] = enabled }
+    }
+    suspend fun setDailyReminderMinuteOfDay(minuteOfDay: Int) {
+        context.dataStore.edit { it[keyDailyReminderMinute] = minuteOfDay }
+    }
+}
+
+data class DailyReminderSetting(val enabled: Boolean, val minuteOfDay: Int) {
+    companion object {
+        const val DEFAULT_MINUTE_OF_DAY = 22 * 60
     }
 }
