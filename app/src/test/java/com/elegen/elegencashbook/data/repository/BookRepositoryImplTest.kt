@@ -41,6 +41,8 @@ private object NoopScheduler : SyncScheduler {
     override fun schedulePeriodicPull() = Unit
     override fun scheduleCleanup() = Unit
     override fun observePullActive() = kotlinx.coroutines.flow.flowOf(false)
+    override fun requestBackup() = Unit
+    override fun observeBackupState() = kotlinx.coroutines.flow.flowOf(com.elegen.elegencashbook.domain.model.BackupRunState.IDLE)
 }
 
 /** Delegates everything to [real] except upsert, which fails on the Nth+1 call — simulates a crash mid-copy. */

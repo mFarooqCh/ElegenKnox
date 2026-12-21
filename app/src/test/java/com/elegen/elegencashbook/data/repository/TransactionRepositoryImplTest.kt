@@ -62,6 +62,8 @@ class TransactionRepositoryImplTest {
         override fun schedulePeriodicPull() = Unit
         override fun scheduleCleanup() = Unit
         override fun observePullActive() = kotlinx.coroutines.flow.flowOf(false)
+        override fun requestBackup() = Unit
+        override fun observeBackupState() = kotlinx.coroutines.flow.flowOf(com.elegen.elegencashbook.domain.model.BackupRunState.IDLE)
     }
 
     private fun envelope() = SyncEnvelope(1, 1L, "dev", null, SyncEnvelope.STATE_PENDING)

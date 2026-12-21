@@ -75,7 +75,9 @@ class AppSettingsActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.app_settings_back).setOnClickListener { finish() }
 
         val comingSoon = { Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show() }
-        findViewById<LinearLayout>(R.id.row_data_backup).setOnClickListener { comingSoon() }
+        findViewById<LinearLayout>(R.id.row_data_backup).setOnClickListener {
+            startActivity(android.content.Intent(this, BackupActivity::class.java))
+        }
         findViewById<LinearLayout>(R.id.row_language).setOnClickListener { comingSoon() }
         findViewById<LinearLayout>(R.id.row_change_password).setOnClickListener { showChangePasswordDialog() }
 

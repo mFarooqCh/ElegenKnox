@@ -6,6 +6,7 @@ import androidx.work.WorkerParameters
 import com.elegen.elegencashbook.core.logging.Logger
 import com.elegen.elegencashbook.data.identity.ActiveIdentity
 import com.elegen.elegencashbook.data.identity.IdentityManager
+import com.elegen.elegencashbook.data.local.prefs.AppPreferences
 import com.elegen.elegencashbook.data.remote.supabase.RemotePull
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -27,6 +28,7 @@ class SyncPullWorker(
         fun remotePull(): RemotePull
         fun activeIdentity(): ActiveIdentity
         fun logger(): Logger
+        fun appPreferences(): AppPreferences
     }
 
     override suspend fun doWork(): Result {
@@ -37,6 +39,7 @@ class SyncPullWorker(
         }
         return try {
             pull.pull()
+            deps.appPreferences().setLastSyncSucceededAt(System.currentTimeMillis())
             Result.success()
         } catch (e: Exception) {
             deps.logger().warn("Sync", "Pull failed: ${e.message}")

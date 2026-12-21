@@ -10,6 +10,7 @@ import com.elegen.elegencashbook.data.local.dao.BookGrantDao
 import com.elegen.elegencashbook.data.local.dao.BusinessDao
 import com.elegen.elegencashbook.data.local.dao.BusinessMemberDao
 import com.elegen.elegencashbook.data.local.dao.HistoryDao
+import com.elegen.elegencashbook.data.local.dao.SyncQueueDao
 import com.elegen.elegencashbook.data.local.dao.TransactionDao
 import com.elegen.elegencashbook.data.local.entity.BookEntity
 import com.elegen.elegencashbook.data.local.entity.BusinessEntity
@@ -33,7 +34,12 @@ import com.elegen.elegencashbook.domain.model.Transaction
 import androidx.room.withTransaction
 import com.elegen.elegencashbook.data.identity.ActiveIdentity
 import com.elegen.elegencashbook.data.local.db.AppDatabase
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import com.elegen.elegencashbook.domain.repository.BackupRepository
 import com.elegen.elegencashbook.domain.repository.BookRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.elegen.elegencashbook.domain.repository.BusinessRepository
 import com.elegen.elegencashbook.domain.repository.HistoryRepository
 import com.elegen.elegencashbook.domain.repository.LocalDataMaintenance
@@ -528,5 +534,21 @@ class LocalDataMaintenanceImpl @Inject constructor(
     override suspend fun wipeAll() = withContext(Dispatchers.IO) {
         db.clearAllTables()
         prefs.clearAll()
+    }
+}
+
+@Singleton
+class BackupRepositoryImpl @Inject constructor(
+    @ApplicationContext private val context: Context,
+    syncQueueDao: SyncQueueDao,
+    prefs: AppPreferences,
+) : BackupRepository {
+    override val pendingChangeCount: Flow<Int> = syncQueueDao.observeCountByStatus(SyncQueueEntity.STATE_PENDING)
+    override val lastSyncSucceededAt: Flow<Long?> = prefs.lastSyncSucceededAt
+
+    override fun isOnline(): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 }

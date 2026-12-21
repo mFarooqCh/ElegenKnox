@@ -93,6 +93,15 @@ class AppPreferences @Inject constructor(
         }
     }
 
+    // ── 9.3 Backup ──
+    private val keyLastSyncSucceededAt = longPreferencesKey("last_sync_succeeded_at")
+
+    val lastSyncSucceededAt: Flow<Long?> = context.dataStore.data.map { it[keyLastSyncSucceededAt] }
+
+    suspend fun setLastSyncSucceededAt(epochMillis: Long) {
+        context.dataStore.edit { it[keyLastSyncSucceededAt] = epochMillis }
+    }
+
     // Daily Reminder (9.4): per device. Unset = on at 22:00; it only posts once notifications are allowed.
     private val keyDailyReminderEnabled = booleanPreferencesKey("daily_reminder_enabled")
     private val keyDailyReminderMinute = intPreferencesKey("daily_reminder_minute_of_day")
