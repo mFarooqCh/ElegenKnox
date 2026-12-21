@@ -272,11 +272,11 @@ Six issues reported from real usage on `feature/p6-rbac`, all fixed same session
 - [x] Only the final amount is saved. Works on both add and edit (the existing amount is the starting value).
 
 ### 9.6 App Lock — `feature/app-lock`
-- [ ] `androidx.biometric` dependency. `BiometricPrompt` with `BIOMETRIC_STRONG | DEVICE_CREDENTIAL` (phone's own lock, no app PIN stored).
-- [ ] Locks on cold start and after > 60 s in the background (`ProcessLifecycleOwner`). A lock screen is shown over any activity (one place, via activity lifecycle callbacks).
-- [ ] Switch disabled with "Set a screen lock first" when the device has none.
-- [ ] Recents preview blank while enabled (`setRecentsScreenshotEnabled(false)`, API 33+). Screenshots stay allowed.
-- [ ] Per device: survives logout and guest mode.
+- [x] `androidx.biometric` dependency. `BiometricPrompt` with `BIOMETRIC_STRONG | DEVICE_CREDENTIAL` (phone's own lock, no app PIN stored).
+- [x] Locks on cold start and after > 60 s in the background (`ProcessLifecycleOwner`). A lock screen is shown over any activity (one place, via activity lifecycle callbacks).
+- [x] Switch disabled with "Set a screen lock first" when the device has none.
+- [x] Recents preview blank while enabled (`setRecentsScreenshotEnabled(false)`, API 33+). Screenshots stay allowed.
+- [x] Per device: survives logout and guest mode.
 
 ### 9.7 Group Activity Notifications — `feature/group-notifications`
 - [x] `RemotePull` reports Entries that were **inserted** locally by this pull, with `createdByUid ≠ current user`, not deleted.

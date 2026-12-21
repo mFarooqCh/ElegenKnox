@@ -92,6 +92,9 @@
         <activity
             android:name=".BackupActivity"
             android:exported="false" />
+        <activity
+            android:name=".AppLockActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
