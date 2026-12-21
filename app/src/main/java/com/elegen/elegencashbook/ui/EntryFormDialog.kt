@@ -13,7 +13,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.elegen.elegencashbook.R
+import com.elegen.elegencashbook.core.money.AmountExpression
 import com.elegen.elegencashbook.core.money.Money
+import com.elegen.elegencashbook.data.local.prefs.CalculatorStyle
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -36,6 +39,8 @@ object EntryFormDialog {
         isCashIn: Boolean,
         editing: Boolean,
         prefill: Prefill = Prefill(),
+        /** Chosen at open time from Settings; null = calculator off, plain amount field as before. */
+        calculator: CalculatorStyle? = null,
         onSave: (amount: Money, description: String, entryAtMillis: Long, reopen: Boolean) -> Unit,
     ) {
         val dialog = BottomSheetDialog(context)
@@ -89,10 +94,28 @@ object EntryFormDialog {
         val etRemark = view.findViewById<TextInputEditText>(R.id.et_remark).apply { setText(prefill.description) }
         val layoutAmount = view.findViewById<TextInputLayout>(R.id.layout_amount)
 
+        var tally: AmountCalculatorPanels.Tally? = null
+        when (calculator) {
+            null -> Unit
+            CalculatorStyle.INLINE -> AmountCalculatorPanels.setUpInline(view, etAmount)
+            CalculatorStyle.KEYPAD -> AmountCalculatorPanels.setUpKeypad(view, etAmount, layoutAmount)
+            CalculatorStyle.TALLY -> tally = AmountCalculatorPanels.setUpTally(view, etAmount, etRemark)
+        }
+        // Keypad/Tally panels make the sheet tall; open it fully so Save stays reachable.
+        if (calculator != null) dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+
         fun collectAndSend(reopen: Boolean): Boolean {
             val amountStr = etAmount.text?.toString()?.trim() ?: ""
-            if (amountStr.isEmpty()) { layoutAmount.error = "Enter amount"; return false }
-            val amount = Money.parse(amountStr) ?: run { layoutAmount.error = "Invalid amount"; return false }
+            val amount = if (calculator == null) {
+                if (amountStr.isEmpty()) { layoutAmount.error = "Enter amount"; return false }
+                Money.parse(amountStr) ?: run { layoutAmount.error = "Invalid amount"; return false }
+            } else {
+                tally?.confirm()
+                when (val r = AmountExpression.evaluate(tally?.expression?.invoke() ?: amountStr)) {
+                    is AmountExpression.Result.Ok -> r.amount
+                    is AmountExpression.Result.Err -> { layoutAmount.error = AmountCalculatorPanels.errorMessage(r.error); return false }
+                }
+            }
             if (!amount.isPositive) { layoutAmount.error = "Amount must be greater than 0"; return false }
             layoutAmount.error = null
             onSave(amount, etRemark.text?.toString()?.trim() ?: "", cal.timeInMillis, reopen)
