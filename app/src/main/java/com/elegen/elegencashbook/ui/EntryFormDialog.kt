@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -98,7 +99,19 @@ object EntryFormDialog {
         when (calculator) {
             null -> Unit
             CalculatorStyle.INLINE -> AmountCalculatorPanels.setUpInline(view, etAmount)
-            CalculatorStyle.KEYPAD -> AmountCalculatorPanels.setUpKeypad(view, etAmount, layoutAmount)
+            CalculatorStyle.KEYPAD -> {
+                AmountCalculatorPanels.setUpKeypad(view, etAmount, layoutAmount)
+                // The amount field is focused as the sheet opens, and Android auto-shows the IME for a
+                // focused editor when the window gains focus — the keypad's own hide runs too early
+                // (no window token yet) to stop it. Tapping the remark still opens the keyboard.
+                dialog.window?.let { w ->
+                    val mode = w.attributes.softInputMode
+                    w.setSoftInputMode(
+                        (mode and WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE.inv()) or
+                            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                    )
+                }
+            }
             CalculatorStyle.TALLY -> tally = AmountCalculatorPanels.setUpTally(view, etAmount, etRemark)
         }
         // Keypad/Tally panels make the sheet tall; open it fully so Save stays reachable.
